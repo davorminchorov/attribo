@@ -1,0 +1,63 @@
+services:
+  traefik:
+    image: traefik:v3.6
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+  php:
+    environment:
+      SSL_MODE: "full"
+    depends_on:
+      - traefik
+    command: ["php", "artisan", "octane:start", "--server=frankenphp", "--port=8080"]
+    healthcheck:
+      test: ["CMD", "healthcheck-octane"]
+      start_period: 10s
+  schedule:
+    command: ["php", "/var/www/html/artisan", "schedule:work"]
+    stop_signal: SIGTERM
+    healthcheck:
+      test: ["CMD", "healthcheck-schedule"]
+      start_period: 10s
+  mysql:
+    image: mysql:8.4
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u$$MYSQL_USER", "-p$$MYSQL_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  redis:
+    image: redis:7.4
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+  meilisearch:
+    image: getmeili/meilisearch:v1.26
+    environment:
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_MASTER_KEY: "${MEILISEARCH_KEY}"
+      MEILI_LOG_LEVEL: "ERROR"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7700/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+  horizon:
+    command: ["php", "/var/www/html/artisan", "horizon"]
+    stop_signal: SIGTERM
+    healthcheck:
+      test: ["CMD", "healthcheck-horizon"]
+      start_period: 10s
+  reverb:
+    command: ["php", "/var/www/html/artisan", "--port=8000", "reverb:start"]
+    stop_signal: SIGTERM
+    healthcheck:
+      test: ["CMD", "healthcheck-reverb"]
+      start_period: 10s
