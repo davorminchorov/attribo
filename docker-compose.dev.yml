@@ -88,6 +88,7 @@ services:
       mysql:
         condition: service_healthy
   mysql:
+    command: --mysql-native-password=ON
     networks:
       - development
     volumes:
