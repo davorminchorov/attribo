@@ -3,9 +3,9 @@ services:
     ports:
       - "80:80"
       - "443:443"
-    # - "8080:8080" # Uncomment to enable Traefik's dashboard
+      - "8080:8080" # Uncomment to enable Traefik's dashboard
     networks:
-      development:
+      attribo:
         aliases:
           - attribo.dev.test
           - vite.dev.test
@@ -29,7 +29,7 @@ services:
     volumes:
       - .:/var/www/html/
     networks:
-      - development
+      - attribo
     depends_on:
       mysql:
         condition: service_started
@@ -52,7 +52,7 @@ services:
       - .:/usr/src/app/
     working_dir: /usr/src/app/
     networks:
-      - development
+      - attribo
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.vite.rule=HostRegexp(`vite.dev.test`)"
@@ -63,7 +63,7 @@ services:
   mailpit:
     image: axllent/mailpit
     networks:
-      - development
+      - attribo
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.mailpit.rule=Host(`mailpit.dev.test`)"
@@ -81,7 +81,7 @@ services:
     volumes:
       - .:/var/www/html/
     networks:
-      - development
+      - attribo
     depends_on:
       php:
         condition: service_started
@@ -90,14 +90,14 @@ services:
   mysql:
     command: --mysql-native-password=ON
     networks:
-      - development
+      - attribo
     volumes:
-      - ./.infrastructure/volume_data/mysql/database_data/:/var/lib/mysql
+      - mysql_data:/var/lib/mysql
     environment:
-      MYSQL_ROOT_PASSWORD: "attriboroot"
-      MYSQL_DATABASE: "attribo"
-      MYSQL_USER: "attribo"
-      MYSQL_PASSWORD: "attribo"
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-attriboroot}
+      MYSQL_DATABASE: ${DB_DATABASE:-attribo}
+      MYSQL_USER: ${DB_USERNAME:-attribo}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-attribo}
     ports:
       - target: 3306
         published: 3306
@@ -105,14 +105,14 @@ services:
   redis:
     command: "redis-server --appendonly yes --requirepass attribo"
     volumes:
-      - ./.infrastructure/volume_data/redis/data:/data
+      - redis_data:/data
     networks:
-      - development
+      - attribo
   meilisearch:
     volumes:
-      - ./.infrastructure/volume_data/meilisearch/meilisearch_data:/meili_data
+      - meilisearch_data:/meili_data
     networks:
-      - development
+      - attribo
     depends_on:
       mysql:
         condition: service_healthy
@@ -133,7 +133,7 @@ services:
     volumes:
       - .:/var/www/html/
     networks:
-      - development
+      - attribo
     depends_on:
       redis:
         condition: service_healthy
@@ -149,7 +149,7 @@ services:
     volumes:
       - .:/var/www/html/
     networks:
-      - development
+      - attribo
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.laravel-reverb.rule=Host(`reverb.dev.test`)"
@@ -163,4 +163,9 @@ services:
       mysql:
         condition: service_healthy
 networks:
-  development:
+  attribo:
+
+volumes:
+  mysql_data:
+  redis_data:
+  meilisearch_data:
