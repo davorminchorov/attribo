@@ -2,18 +2,17 @@
 
 namespace Integration\OrderIngestion;
 
-use App\Bus\DispatchesDomainEvents;
+use App\Bus\EventDispatcherInterface;
 use App\Database\TransactionManagerInterface;
 use Integration\OrderRepositoryInterface;
 use Integration\OrderTotals;
 
 final readonly class IngestOrderHandler
 {
-    use DispatchesDomainEvents;
-
     public function __construct(
         private OrderRepositoryInterface $orderRepository,
         private TransactionManagerInterface $transactionManager,
+        private EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function handle(IngestOrderCommand $command): IngestOrderResult
@@ -61,7 +60,7 @@ final readonly class IngestOrderHandler
             );
 
             // 5. Dispatch events
-            $this->dispatchEventsFor($order);
+            $this->eventDispatcher->dispatchMany($order->releaseEvents());
 
             return new IngestOrderResult(
                 order: $order,

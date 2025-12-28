@@ -2,20 +2,19 @@
 
 namespace Commission;
 
-use App\Bus\DispatchesDomainEvents;
+use App\Bus\EventDispatcherInterface;
 use App\Database\TransactionManagerInterface;
 use Attribution\OrderAttributionRepositoryInterface;
 
 final readonly class RecordCommissionHandler
 {
-    use DispatchesDomainEvents;
-
     public function __construct(
         private OrderRepositoryInterface $orderRepository,
         private CommissionEntryRepositoryInterface $commissionEntryRepository,
         private OrderAttributionRepositoryInterface $attributionRepository,
         private AffiliateContractRepositoryInterface $contractRepository,
         private TransactionManagerInterface $transactionManager,
+        private EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function handle(RecordCommissionCommand $command): RecordCommissionResult
@@ -44,7 +43,7 @@ final readonly class RecordCommissionHandler
             if (! $contract) {
                 // No contract - order will mark itself for review
                 $order->markAsNeedsReview('no_contract');
-                $this->dispatchEventsFor($order);
+                $this->eventDispatcher->dispatchMany($order->releaseEvents());
 
                 return new RecordCommissionResult(
                     commission: null,
@@ -63,7 +62,7 @@ final readonly class RecordCommissionHandler
             );
 
             // 4. Dispatch events
-            $this->dispatchEventsFor($order);
+            $this->eventDispatcher->dispatchMany($order->releaseEvents());
 
             return new RecordCommissionResult(
                 commission: $commission,

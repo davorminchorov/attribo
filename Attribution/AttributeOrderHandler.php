@@ -2,18 +2,17 @@
 
 namespace Attribution;
 
-use App\Bus\DispatchesDomainEvents;
+use App\Bus\EventDispatcherInterface;
 use App\Database\TransactionManagerInterface;
 use Integration\OrderRepositoryInterface;
 
 final readonly class AttributeOrderHandler
 {
-    use DispatchesDomainEvents;
-
     public function __construct(
         private OrderRepositoryInterface $orderRepository,
         private PromoCodeRepositoryInterface $promoCodeRepository,
         private TransactionManagerInterface $transactionManager,
+        private EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function handle(AttributeOrderCommand $command): AttributeOrderResult
@@ -50,7 +49,7 @@ final readonly class AttributeOrderHandler
             );
 
             // 5. Dispatch events
-            $this->dispatchEventsFor($order);
+            $this->eventDispatcher->dispatchMany($order->releaseEvents());
 
             return new AttributeOrderResult(
                 attribution: $attribution,

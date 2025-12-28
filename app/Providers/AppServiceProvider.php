@@ -32,6 +32,12 @@ class AppServiceProvider extends ServiceProvider
             \App\Database\LaravelTransactionManager::class
         );
 
+        // Event Infrastructure
+        $this->app->bind(
+            \App\Bus\EventDispatcherInterface::class,
+            \App\Bus\LaravelEventDispatcher::class
+        );
+
         // Attribution Repositories
         $this->app->bind(
             \Attribution\PromoCodeRepositoryInterface::class,

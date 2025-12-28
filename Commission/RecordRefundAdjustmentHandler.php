@@ -2,18 +2,17 @@
 
 namespace Commission;
 
-use App\Bus\DispatchesDomainEvents;
+use App\Bus\EventDispatcherInterface;
 use App\Database\TransactionManagerInterface;
 use Integration\OrderRepositoryInterface;
 
 final readonly class RecordRefundAdjustmentHandler
 {
-    use DispatchesDomainEvents;
-
     public function __construct(
         private OrderRepositoryInterface $orderRepository,
         private CommissionEntryRepositoryInterface $commissionEntryRepository,
         private TransactionManagerInterface $transactionManager,
+        private EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function handle(RecordRefundAdjustmentCommand $command): RecordRefundAdjustmentResult
@@ -33,7 +32,7 @@ final readonly class RecordRefundAdjustmentHandler
             // 2. Check for zero total edge case
             if ($order->total_denars <= 0) {
                 $order->markAsNeedsReview('zero_total');
-                $this->dispatchEventsFor($order);
+                $this->eventDispatcher->dispatchMany($order->releaseEvents());
 
                 return new RecordRefundAdjustmentResult(
                     adjustment: null
@@ -48,8 +47,8 @@ final readonly class RecordRefundAdjustmentHandler
             );
 
             // 4. Dispatch events from aggregates
-            $this->dispatchEventsFor($order);
-            $this->dispatchEventsFor($originalEarning);
+            $this->eventDispatcher->dispatchMany($order->releaseEvents());
+            $this->eventDispatcher->dispatchMany($originalEarning->releaseEvents());
 
             return new RecordRefundAdjustmentResult(
                 adjustment: $adjustment

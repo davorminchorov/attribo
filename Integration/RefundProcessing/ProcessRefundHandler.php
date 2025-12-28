@@ -2,19 +2,18 @@
 
 namespace Integration\RefundProcessing;
 
-use App\Bus\DispatchesDomainEvents;
+use App\Bus\EventDispatcherInterface;
 use App\Database\TransactionManagerInterface;
 use Commission\CommissionEntryRepositoryInterface;
 use Integration\OrderRepositoryInterface;
 
 final readonly class ProcessRefundHandler
 {
-    use DispatchesDomainEvents;
-
     public function __construct(
         private OrderRepositoryInterface $orderRepository,
         private CommissionEntryRepositoryInterface $commissionEntryRepository,
         private TransactionManagerInterface $transactionManager,
+        private EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function handle(ProcessRefundCommand $command): ProcessRefundResult
@@ -43,7 +42,7 @@ final readonly class ProcessRefundHandler
             $order->refund($command->refundAmount);
 
             // Dispatch domain events collected by the aggregate
-            $this->dispatchEventsFor($order);
+            $this->eventDispatcher->dispatchMany($order->releaseEvents());
 
             return new ProcessRefundResult(
                 order: $order,
