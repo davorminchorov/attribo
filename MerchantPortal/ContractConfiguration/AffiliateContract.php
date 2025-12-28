@@ -75,17 +75,36 @@ class AffiliateContract extends Model
         }
     }
 
+    /**
+     * Get the contract's date range as a value object.
+     *
+     * @return DateRange The contract's validity period (starts_at to ends_at)
+     */
     public function getDateRange(): DateRange
     {
         return new DateRange($this->starts_at, $this->ends_at);
     }
 
+    /**
+     * Check if this contract is active at a specific date.
+     *
+     * A contract is active if its status is 'active' and the given date
+     * falls within the contract's date range.
+     *
+     * @param  Carbon  $date  The date to check
+     * @return bool True if the contract is active at the given date, false otherwise
+     */
     public function isActiveAt(Carbon $date): bool
     {
         return $this->status === 'active'
             && $this->getDateRange()->contains($date);
     }
 
+    /**
+     * Get the commission rate configuration as a value object.
+     *
+     * @return CommissionRate The commission rate (percentage or fixed)
+     */
     public function getCommissionRate(): CommissionRate
     {
         return match ($this->commission_type) {
@@ -94,6 +113,16 @@ class AffiliateContract extends Model
         };
     }
 
+    /**
+     * Calculate commission amount for an order based on this contract's rules.
+     *
+     * The calculation depends on the commission type:
+     * - percent_net: Applies the configured percentage to the order's net amount
+     * - fixed_per_order: Returns the configured fixed amount
+     *
+     * @param  OrderTotals  $totals  The order totals to calculate commission from
+     * @return CommissionMoney The calculated commission amount
+     */
     public function calculateCommission(OrderTotals $totals): CommissionMoney
     {
         $basis = match ($this->commission_type) {

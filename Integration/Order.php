@@ -61,6 +61,11 @@ class Order extends Model
         return $this->hasMany(CommissionEntry::class);
     }
 
+    /**
+     * Get order totals as a value object.
+     *
+     * @return OrderTotals The order's totals including subtotal, discount, tax, shipping, and total
+     */
     public function getTotals(): OrderTotals
     {
         return OrderTotals::fromRaw(
@@ -72,18 +77,40 @@ class Order extends Model
         );
     }
 
+    /**
+     * Check if this order can be attributed to an affiliate.
+     *
+     * An order can be attributed if it is currently unattributed and has a promo code.
+     *
+     * @return bool True if the order can be attributed, false otherwise
+     */
     public function canBeAttributed(): bool
     {
         return $this->attribution_status === AttributionStatus::Unattributed->value
             && $this->promo_code_text !== null;
     }
 
+    /**
+     * Mark this order as needing manual review.
+     *
+     * This is typically used when there are discrepancies or issues that require
+     * merchant intervention (e.g., totals mismatch, missing contract).
+     */
     public function markAsNeedsReview(): void
     {
         $this->needs_review = true;
         $this->save();
     }
 
+    /**
+     * Process a refund for this order and update its status.
+     *
+     * The order status will be set to:
+     * - Refunded: if the refund amount equals or exceeds the order total
+     * - PartiallyRefunded: if the refund amount is less than the order total
+     *
+     * @param  Money  $refundAmount  The amount being refunded
+     */
     public function refund(Money $refundAmount): void
     {
         $total = Money::fromDenars($this->total_denars);
