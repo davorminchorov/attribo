@@ -31,7 +31,8 @@ class MerchantPortalServiceProvider extends ServiceProvider
 
     protected function registerRoutes(): void
     {
-        Route::middleware(['api', 'auth:sanctum'])
+        Route::prefix('api')
+            ->middleware(['api', 'auth:sanctum'])
             ->group(__DIR__ . '/routes.php');
     }
 }

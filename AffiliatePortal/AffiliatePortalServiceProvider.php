@@ -26,8 +26,8 @@ class AffiliatePortalServiceProvider extends ServiceProvider
 
     protected function registerRoutes(): void
     {
-        Route::middleware(['api', 'auth:sanctum'])
-            ->prefix('affiliate')
+        Route::prefix('api/affiliate')
+            ->middleware(['api', 'auth:sanctum'])
             ->group(__DIR__ . '/routes.php');
     }
 }

@@ -26,8 +26,8 @@ class IntegrationServiceProvider extends ServiceProvider
 
     protected function registerRoutes(): void
     {
-        Route::middleware(['api', 'auth.workspace'])
-            ->prefix('integrations')
+        Route::prefix('api/integrations')
+            ->middleware(['api', 'auth.workspace'])
             ->group(__DIR__ . '/routes.php');
     }
 }
