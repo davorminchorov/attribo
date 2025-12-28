@@ -22,8 +22,39 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // CQRS Infrastructure
         $this->app->bind(CommandBus::class, LaravelCommandBus::class);
         $this->app->bind(QueryBus::class, LaravelQueryBus::class);
+
+        // Attribution Repositories
+        $this->app->bind(
+            \Attribution\PromoCodeRepositoryInterface::class,
+            \Attribution\EloquentPromoCodeRepository::class
+        );
+        $this->app->bind(
+            \Attribution\OrderAttributionRepositoryInterface::class,
+            \Attribution\EloquentOrderAttributionRepository::class
+        );
+
+        // Commission Repositories
+        $this->app->bind(
+            \Commission\OrderRepositoryInterface::class,
+            \Commission\EloquentOrderRepository::class
+        );
+        $this->app->bind(
+            \Commission\CommissionEntryRepositoryInterface::class,
+            \Commission\EloquentCommissionEntryRepository::class
+        );
+        $this->app->bind(
+            \Commission\AffiliateContractRepositoryInterface::class,
+            \Commission\EloquentAffiliateContractRepository::class
+        );
+
+        // Integration Repositories
+        $this->app->bind(
+            \Integration\OrderRepositoryInterface::class,
+            \Integration\EloquentOrderRepository::class
+        );
     }
 
     /**

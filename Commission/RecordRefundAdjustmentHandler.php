@@ -4,21 +4,24 @@ namespace Commission;
 
 use App\Bus\DispatchesDomainEvents;
 use Illuminate\Support\Facades\DB;
-use Integration\Order;
+use Integration\OrderRepositoryInterface;
 
 final readonly class RecordRefundAdjustmentHandler
 {
     use DispatchesDomainEvents;
 
+    public function __construct(
+        private OrderRepositoryInterface $orderRepository,
+        private CommissionEntryRepositoryInterface $commissionEntryRepository,
+    ) {}
+
     public function handle(RecordRefundAdjustmentCommand $command): RecordRefundAdjustmentResult
     {
         return DB::transaction(function () use ($command): RecordRefundAdjustmentResult {
             // 1. Load aggregates (handler responsibility - infrastructure)
-            $order = Order::withoutGlobalScopes()->findOrFail($command->orderId);
+            $order = $this->orderRepository->findById($command->orderId);
 
-            $originalEarning = CommissionEntry::where('order_id', $order->id)
-                ->where('type', 'earning')
-                ->first();
+            $originalEarning = $this->commissionEntryRepository->findEarningByOrderId($order->id);
 
             if (! $originalEarning) {
                 return new RecordRefundAdjustmentResult(

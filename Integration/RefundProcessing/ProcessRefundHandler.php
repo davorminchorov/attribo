@@ -3,28 +3,33 @@
 namespace Integration\RefundProcessing;
 
 use App\Bus\DispatchesDomainEvents;
-use Commission\CommissionEntry;
+use Commission\CommissionEntryRepositoryInterface;
 use Illuminate\Support\Facades\DB;
-use Integration\Order;
+use Integration\OrderRepositoryInterface;
 
 final readonly class ProcessRefundHandler
 {
     use DispatchesDomainEvents;
 
+    public function __construct(
+        private OrderRepositoryInterface $orderRepository,
+        private CommissionEntryRepositoryInterface $commissionEntryRepository,
+    ) {}
+
     public function handle(ProcessRefundCommand $command): ProcessRefundResult
     {
         return DB::transaction(function () use ($command): ProcessRefundResult {
             // Find order
-            $order = Order::withoutGlobalScopes()
-                ->where('workspace_id', $command->workspaceId)
-                ->where('external_id', $command->orderExternalId)
-                ->firstOrFail();
+            $order = $this->orderRepository->findByWorkspaceAndExternalId(
+                $command->workspaceId,
+                $command->orderExternalId
+            );
 
             // Idempotency check
-            $existingEvent = CommissionEntry::withoutGlobalScopes()
-                ->where('workspace_id', $command->workspaceId)
-                ->where('external_event_id', $command->eventId)
-                ->first();
+            $existingEvent = $this->commissionEntryRepository->findByWorkspaceAndExternalEventId(
+                $command->workspaceId,
+                $command->eventId
+            );
 
             if ($existingEvent) {
                 return new ProcessRefundResult(

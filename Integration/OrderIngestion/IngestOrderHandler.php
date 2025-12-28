@@ -4,21 +4,25 @@ namespace Integration\OrderIngestion;
 
 use App\Bus\DispatchesDomainEvents;
 use Illuminate\Support\Facades\DB;
-use Integration\Order;
+use Integration\OrderRepositoryInterface;
 use Integration\OrderTotals;
 
 final readonly class IngestOrderHandler
 {
     use DispatchesDomainEvents;
 
+    public function __construct(
+        private OrderRepositoryInterface $orderRepository,
+    ) {}
+
     public function handle(IngestOrderCommand $command): IngestOrderResult
     {
         return DB::transaction(function () use ($command): IngestOrderResult {
             // 1. Idempotency check (handler responsibility - infrastructure)
-            $existingEvent = Order::withoutGlobalScopes()
-                ->where('workspace_id', $command->workspaceId)
-                ->where('external_event_id', $command->eventId)
-                ->first();
+            $existingEvent = $this->orderRepository->findByWorkspaceAndExternalEventId(
+                $command->workspaceId,
+                $command->eventId
+            );
 
             if ($existingEvent) {
                 return new IngestOrderResult(
@@ -37,11 +41,9 @@ final readonly class IngestOrderHandler
             );
 
             // 3. Find or create order (handler responsibility - infrastructure)
-            $order = Order::withoutGlobalScopes()->firstOrNew(
-                [
-                    'workspace_id' => $command->workspaceId,
-                    'external_id' => $command->externalId,
-                ]
+            $order = $this->orderRepository->firstOrNewByWorkspaceAndExternalId(
+                $command->workspaceId,
+                $command->externalId
             );
 
             // Set occurred_at for new orders only

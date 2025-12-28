@@ -3,24 +3,27 @@
 namespace Commission;
 
 use App\Bus\DispatchesDomainEvents;
-use Attribution\OrderAttribution;
+use Attribution\OrderAttributionRepositoryInterface;
 use Illuminate\Support\Facades\DB;
-use Integration\Order;
-use MerchantPortal\ContractConfiguration\AffiliateContract;
 
 final readonly class RecordCommissionHandler
 {
     use DispatchesDomainEvents;
 
+    public function __construct(
+        private OrderRepositoryInterface $orderRepository,
+        private CommissionEntryRepositoryInterface $commissionEntryRepository,
+        private OrderAttributionRepositoryInterface $attributionRepository,
+        private AffiliateContractRepositoryInterface $contractRepository,
+    ) {}
+
     public function handle(RecordCommissionCommand $command): RecordCommissionResult
     {
         return DB::transaction(function () use ($command): RecordCommissionResult {
             // 1. Idempotency check (handler responsibility - infrastructure)
-            $order = Order::withoutGlobalScopes()->findOrFail($command->orderId);
+            $order = $this->orderRepository->findById($command->orderId);
 
-            $existingCommission = CommissionEntry::where('order_id', $order->id)
-                ->where('type', 'earning')
-                ->first();
+            $existingCommission = $this->commissionEntryRepository->findEarningByOrderId($order->id);
 
             if ($existingCommission) {
                 return new RecordCommissionResult(
@@ -30,17 +33,12 @@ final readonly class RecordCommissionHandler
             }
 
             // 2. Load required aggregates (handler responsibility - infrastructure)
-            $attribution = OrderAttribution::findOrFail($command->attributionId);
+            $attribution = $this->attributionRepository->findById($command->attributionId);
 
-            $contract = AffiliateContract::withoutGlobalScopes()
-                ->where('affiliate_id', $attribution->affiliate_id)
-                ->where('status', 'active')
-                ->where('starts_at', '<=', $order->occurred_at)
-                ->where(function ($query) use ($order): void {
-                    $query->whereNull('ends_at')
-                        ->orWhere('ends_at', '>=', $order->occurred_at);
-                })
-                ->first();
+            $contract = $this->contractRepository->findActiveByAffiliateAndDate(
+                $attribution->affiliate_id,
+                $order->occurred_at
+            );
 
             if (! $contract) {
                 // No contract - order will mark itself for review

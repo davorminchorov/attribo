@@ -4,17 +4,21 @@ namespace Attribution;
 
 use App\Bus\DispatchesDomainEvents;
 use Illuminate\Support\Facades\DB;
-use Integration\Order;
+use Integration\OrderRepositoryInterface;
 
 final readonly class ManuallyAttributeOrderHandler
 {
     use DispatchesDomainEvents;
 
+    public function __construct(
+        private OrderRepositoryInterface $orderRepository,
+    ) {}
+
     public function handle(ManuallyAttributeOrderCommand $command): ManuallyAttributeOrderResult
     {
         return DB::transaction(function () use ($command): ManuallyAttributeOrderResult {
             // 1. Load aggregate
-            $order = Order::withoutGlobalScopes()->findOrFail($command->orderId);
+            $order = $this->orderRepository->findById($command->orderId);
 
             // 2. Execute business logic (aggregate responsibility)
             $attribution = $order->manuallyAttributeToAffiliate(
