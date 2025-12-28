@@ -12,6 +12,7 @@
         "laravel/horizon": "^5.41",
         "laravel/octane": "^2.13",
         "laravel/reverb": "^1.0",
+        "laravel/sanctum": "^4.0",
         "laravel/scout": "^10.23",
         "laravel/tinker": "^2.10.1",
         "meilisearch/meilisearch-php": "^1.16"

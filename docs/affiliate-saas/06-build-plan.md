@@ -1,15 +1,15 @@
 # 06 — Build Plan (MVP)
 
-## Milestone 1 — Foundations
-- Workspaces (tenancy scoping)
-- Users + roles (merchant_owner / merchant_staff / affiliate)
-- Affiliates (workspace-scoped profiles)
+## Milestone 1 — Foundations ✓
+- Workspaces (tenancy scoping) ✓
+- Users + roles (merchant_owner / merchant_staff / affiliate) ✓
+- Affiliates (workspace-scoped profiles) ✓
 
-## Milestone 2 — Contracts + promo codes
-- Affiliate contracts CRUD
+## Milestone 2 — Contracts + promo codes *
+- Affiliate contracts CRUD *
 - Promo codes CRUD
-- Enforce `(workspace_id, code)` uniqueness
-- “One active contract per affiliate” constraint + validation
+- Enforce `(workspace_id, code)` uniqueness ✓
+- “One active contract per affiliate” constraint + validation ✓
 
 ## Milestone 3 — Integrations API
 - Workspace secret API keys (create/rotate/revoke)

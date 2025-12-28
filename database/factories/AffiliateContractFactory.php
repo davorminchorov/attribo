@@ -17,7 +17,10 @@ class AffiliateContractFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'status' => 'active',
+            'commission_type' => 'percent_net',
+            'config' => ['rate' => 10],
+            'starts_at' => now(),
         ];
     }
 }

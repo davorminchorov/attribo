@@ -17,7 +17,8 @@ class AffiliateFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'display_name' => fake()->name(),
+            'status' => 'active',
         ];
     }
 }
