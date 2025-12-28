@@ -9,7 +9,7 @@ final readonly class EloquentAffiliateContractRepository implements AffiliateCon
 {
     public function findActiveByAffiliateAndDate(int $affiliateId, Carbon $date): ?AffiliateContract
     {
-        return AffiliateContract::withoutGlobalScopes()
+        return AffiliateContract::query()->withoutGlobalScopes()()
             ->where('affiliate_id', $affiliateId)
             ->where('status', 'active')
             ->where('starts_at', '<=', $date)
