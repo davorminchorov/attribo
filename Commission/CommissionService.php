@@ -1,9 +1,10 @@
 <?php
 
-namespace MerchantPortal;
+namespace Commission;
 
 use Attribution\OrderAttribution;
 use Exception;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use MerchantPortal\ContractConfiguration\AffiliateContract;
 
@@ -12,7 +13,7 @@ class CommissionService
     /**
      * Calculate and record commission for an attributed order.
      */
-    public function recordCommissionForOrder(Order $order, OrderAttribution $attribution): ?CommissionEntry
+    public function recordCommissionForOrder(Model $order, OrderAttribution $attribution): ?CommissionEntry
     {
         return DB::transaction(function () use ($order, $attribution) {
             // Check if commission already exists for this order to ensure idempotency
@@ -66,7 +67,7 @@ class CommissionService
     /**
      * Record a negative adjustment for a refund.
      */
-    public function recordAdjustmentForRefund(Order $order, int $refundedDenars, string $externalEventId): ?CommissionEntry
+    public function recordAdjustmentForRefund(Model $order, int $refundedDenars, string $externalEventId): ?CommissionEntry
     {
         $originalEarning = CommissionEntry::where('order_id', $order->id)
             ->where('type', 'earning')
@@ -105,7 +106,7 @@ class CommissionService
     /**
      * Calculate the commission amount based on contract type and order totals.
      */
-    protected function calculateCommissionAmount(Order $order, AffiliateContract $contract): int
+    protected function calculateCommissionAmount(Model $order, AffiliateContract $contract): int
     {
         switch ($contract->commission_type) {
             case 'percent_net':

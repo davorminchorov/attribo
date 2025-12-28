@@ -1,11 +1,13 @@
 <?php
 
-namespace MerchantPortal\PromoCodeManagement;
+namespace MerchantPortal\PromoCodeManagement\Tests\Feature;
 
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use MerchantPortal\Affiliate;
+use MerchantPortal\PromoCodeManagement\Campaign;
+use MerchantPortal\PromoCodeManagement\PromoCode;
 use Tests\TestCase;
 
 class PromoCodeTest extends TestCase

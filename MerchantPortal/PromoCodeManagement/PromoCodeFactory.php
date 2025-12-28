@@ -3,6 +3,7 @@
 namespace MerchantPortal\PromoCodeManagement;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use MerchantPortal\Affiliate;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<PromoCode>
@@ -20,7 +21,7 @@ class PromoCodeFactory extends Factory
     {
         return [
             'workspace_id' => \App\Models\Workspace::factory(),
-            'affiliate_id' => \App\Models\Affiliate::factory(),
+            'affiliate_id' => Affiliate::factory(),
             'code' => strtoupper(fake()->unique()->bothify('??-####')),
             'status' => 'active',
         ];

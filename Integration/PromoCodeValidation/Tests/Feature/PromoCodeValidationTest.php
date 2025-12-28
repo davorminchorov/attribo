@@ -1,6 +1,6 @@
 <?php
 
-namespace Integration\PromoCodeValidation;
+namespace Integration\PromoCodeValidation\Tests\Feature;
 
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;

@@ -1,6 +1,6 @@
 <?php
 
-namespace Integration\RefundProcessing;
+namespace Integration\RefundProcessing\Tests\Feature;
 
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;

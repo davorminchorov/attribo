@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
+use Commission\Affiliate;
+use Commission\CommissionEntry;
+use Commission\Order;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Integration\CommissionEntry;
-use Integration\Order;
-use MerchantPortal\Affiliate;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\Integration\CommissionEntry>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\Commission\CommissionEntry>
  */
 class CommissionEntryFactory extends Factory
 {

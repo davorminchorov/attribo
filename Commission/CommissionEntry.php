@@ -1,6 +1,6 @@
 <?php
 
-namespace Integration;
+namespace Commission;
 
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;

@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use MerchantPortal\Affiliate;
-use MerchantPortal\CommissionEntry;
+use Commission\CommissionEntry;
 use MerchantPortal\Order;
 use MerchantPortal\PromoCodeManagement\PromoCode;
 use Symfony\Component\HttpFoundation\StreamedResponse;

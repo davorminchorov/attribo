@@ -1,10 +1,10 @@
 <?php
 
-namespace Tests\Feature;
+namespace Commission\Tests\Feature;
 
 use App\Models\Workspace;
+use Commission\CommissionEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Integration\CommissionEntry;
 use Integration\Order;
 use MerchantPortal\Affiliate;
 use MerchantPortal\ContractConfiguration\AffiliateContract;

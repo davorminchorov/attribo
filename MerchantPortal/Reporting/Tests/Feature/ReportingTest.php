@@ -1,6 +1,6 @@
 <?php
 
-namespace MerchantPortal\Reporting;
+namespace MerchantPortal\Reporting\Tests\Feature;
 
 use App\Models\User;
 use App\Models\Workspace;
@@ -8,7 +8,7 @@ use Attribution\OrderAttribution;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use MerchantPortal\Affiliate;
-use MerchantPortal\CommissionEntry;
+use Commission\CommissionEntry;
 use MerchantPortal\Order;
 use MerchantPortal\PromoCodeManagement\PromoCode;
 use Tests\TestCase;

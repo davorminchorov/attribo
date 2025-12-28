@@ -1,11 +1,12 @@
 <?php
 
-namespace MerchantPortal\ContractConfiguration;
+namespace MerchantPortal\ContractConfiguration\Tests\Feature;
 
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use MerchantPortal\Affiliate;
+use MerchantPortal\ContractConfiguration\AffiliateContract;
 use Tests\TestCase;
 
 class AffiliateContractTest extends TestCase

@@ -58,7 +58,7 @@ class Affiliate extends Model
 
     public function commissionEntries(): HasMany
     {
-        return $this->hasMany(CommissionEntry::class);
+        return $this->hasMany(\Commission\CommissionEntry::class);
     }
 
     public function orderAttributions(): HasMany

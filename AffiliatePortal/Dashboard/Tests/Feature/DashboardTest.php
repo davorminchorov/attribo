@@ -1,11 +1,11 @@
 <?php
 
-namespace AffiliatePortal\Dashboard;
+namespace AffiliatePortal\Dashboard\Tests\Feature;
 
 use AffiliatePortal\Affiliate;
-use AffiliatePortal\CommissionEntry;
 use App\Models\User;
 use App\Models\Workspace;
+use Commission\CommissionEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use MerchantPortal\PromoCodeManagement\PromoCode;

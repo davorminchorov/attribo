@@ -45,7 +45,7 @@ class AttributionService
     /**
      * Manually attribute an order to an affiliate.
      */
-    public function manuallyAttributeOrder(Model $order, Affiliate $affiliate, ?PromoCode $promoCode = null): OrderAttribution
+    public function manuallyAttributeOrder(Model $order, Model $affiliate, ?Model $promoCode = null): OrderAttribution
     {
         return DB::transaction(function () use ($order, $affiliate, $promoCode) {
             // Remove existing attribution if any (though typically it should be unattributed)

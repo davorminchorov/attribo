@@ -1,12 +1,12 @@
 <?php
 
-namespace AffiliatePortal\OrdersEarnings;
+namespace AffiliatePortal\OrdersEarnings\Tests\Feature;
 
 use AffiliatePortal\Affiliate;
-use AffiliatePortal\CommissionEntry;
 use AffiliatePortal\Order;
 use App\Models\User;
 use App\Models\Workspace;
+use Commission\CommissionEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;

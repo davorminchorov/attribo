@@ -1,6 +1,6 @@
 <?php
 
-namespace AffiliatePortal\MyCodes;
+namespace AffiliatePortal\MyCodes\Tests\Feature;
 
 use AffiliatePortal\Affiliate;
 use App\Models\User;

@@ -1,6 +1,6 @@
 <?php
 
-namespace MerchantPortal\UnattributedOrdersQueue;
+namespace MerchantPortal\UnattributedOrdersQueue\Tests\Feature;
 
 use App\Models\User;
 use App\Models\Workspace;
