@@ -22,26 +22,26 @@
 - **Validation & Scoping** ✓
   - Form Requests with multi-tenant aware validation ✓
 
-## Milestone 3 — Integrations API *
-- **API Authentication** *
-  - Workspace secret API keys (create/rotate/revoke) *
-  - Implementation of `auth:sanctum` or simple header-based lookup for `WORKSPACE_SECRET_KEY` *
-- **Endpoints Implementation**
-  - `POST /api/integrations/orders`:
-    - Upsert order by `(workspace_id, external_id)`
-    - Perform initial attribution attempt
-    - Idempotency check via `event_id`
-  - `POST /api/integrations/orders/{external_id}/refunds`:
-    - Update order status
-    - Create proportional negative adjustment entries
-  - `GET /api/integrations/promo-codes/{code}`:
-    - Quick validation for merchant systems
-- **Idempotency & Reliability**
-  - Global uniqueness constraint on `(workspace_id, external_event_id)`
-  - Handling of currency mismatch (only MKD allowed)
-  - Totals consistency validation (sets `needs_review=true`)
+## Milestone 3 — Integrations API ✓
+- **API Authentication** ✓
+  - Workspace secret API keys (create/rotate/revoke) ✓
+  - Implementation of `auth:sanctum` or simple header-based lookup for `WORKSPACE_SECRET_KEY` ✓
+- **Endpoints Implementation** ✓
+  - `POST /api/integrations/orders`: ✓
+    - Upsert order by `(workspace_id, external_id)` ✓
+    - Perform initial attribution attempt ✓
+    - Idempotency check via `event_id` ✓
+  - `POST /api/integrations/orders/{external_id}/refunds`: ✓
+    - Update order status ✓
+    - Create proportional negative adjustment entries ✓
+  - `GET /api/integrations/promo-codes/{code}`: ✓
+    - Quick validation for merchant systems ✓
+- **Idempotency & Reliability** ✓
+  - Global uniqueness constraint on `(workspace_id, external_event_id)` ✓
+  - Handling of currency mismatch (only MKD allowed) ✓
+  - Totals consistency validation (sets `needs_review=true`) ✓
 
-## Milestone 4 — Attribution + commission ledger
+## Milestone 4 — Attribution + commission ledger *
 - **Attribution Logic**
   - Exact match lookup on `(workspace_id, promo_code_text)`
   - Creation of `order_attributions` records

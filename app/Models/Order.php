@@ -17,6 +17,7 @@ class Order extends Model
     protected $fillable = [
         'workspace_id',
         'external_id',
+        'external_event_id',
         'status',
         'needs_review',
         'promo_code_text',

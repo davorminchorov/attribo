@@ -11,7 +11,22 @@ class Workspace extends Model
     /** @use HasFactory<\Database\Factories\WorkspaceFactory> */
     use HasFactory;
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'secret_key', 'key_rotated_at'];
+
+    protected function casts(): array
+    {
+        return [
+            'key_rotated_at' => 'datetime',
+        ];
+    }
+
+    public function rotateSecretKey(): void
+    {
+        $this->update([
+            'secret_key' => bin2hex(random_bytes(32)),
+            'key_rotated_at' => now(),
+        ]);
+    }
 
     public function users(): HasMany
     {

@@ -17,6 +17,8 @@ class PromoCodeFactory extends Factory
     public function definition(): array
     {
         return [
+            'workspace_id' => \App\Models\Workspace::factory(),
+            'affiliate_id' => \App\Models\Affiliate::factory(),
             'code' => strtoupper(fake()->unique()->bothify('??-####')),
             'status' => 'active',
         ];
