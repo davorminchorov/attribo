@@ -20,7 +20,7 @@ class UpdateAffiliateContractRequest extends FormRequest
             'status' => [
                 'sometimes',
                 'string',
-                function (string $attribute, mixed $value, \Closure $fail) {
+                function (string $attribute, mixed $value, \Closure $fail): void {
                     if ($value === 'active') {
                         $exists = AffiliateContract::query()
                             ->where('affiliate_id', $this->route('affiliate_contract')->affiliate_id)

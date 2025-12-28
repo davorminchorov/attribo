@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ReportingController extends Controller
 {
     public function __construct(
-        private QueryBus $queryBus
+        private readonly QueryBus $queryBus
     ) {}
 
     public function summary(Request $request): JsonResponse
@@ -33,7 +33,7 @@ class ReportingController extends Controller
             new GetAffiliateMetricsQuery($request->user()->workspace_id)
         );
 
-        return response()->json(array_map(fn ($metric) => [
+        return response()->json(array_map(fn ($metric): array => [
             'id' => $metric->id,
             'display_name' => $metric->displayName,
             'revenue' => $metric->revenue,
@@ -48,7 +48,7 @@ class ReportingController extends Controller
             new GetPromoCodeMetricsQuery($request->user()->workspace_id)
         );
 
-        return response()->json(array_map(fn ($metric) => [
+        return response()->json(array_map(fn ($metric): array => [
             'id' => $metric->id,
             'code' => $metric->code,
             'affiliate_name' => $metric->affiliateName,
@@ -72,7 +72,7 @@ class ReportingController extends Controller
             new ExportCommissionsQuery($request->user()->workspace_id)
         );
 
-        $callback = function () use ($affiliates) {
+        $callback = function () use ($affiliates): void {
             $file = fopen('php://output', 'w');
             fputcsv($file, ['Affiliate ID', 'Affiliate Name', 'Total Owed (Denars)']);
 

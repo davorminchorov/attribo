@@ -14,8 +14,8 @@ use MerchantPortal\Order;
 class NeedsReviewOrderController extends Controller
 {
     public function __construct(
-        private QueryBus $queryBus,
-        private CommandBus $commandBus
+        private readonly QueryBus $queryBus,
+        private readonly CommandBus $commandBus
     ) {}
 
     /**
@@ -48,16 +48,14 @@ class NeedsReviewOrderController extends Controller
             $order->save();
 
             $commission = null;
-            if ($validated['recalculate_commission'] ?? false) {
-                if ($order->attribution) {
-                    $commissionResult = $this->commandBus->dispatch(
-                        new RecordCommissionCommand(
-                            orderId: $order->id,
-                            attributionId: $order->attribution->id
-                        )
-                    );
-                    $commission = $commissionResult->commission;
-                }
+            if (($validated['recalculate_commission'] ?? false) && $order->attribution) {
+                $commissionResult = $this->commandBus->dispatch(
+                    new RecordCommissionCommand(
+                        orderId: $order->id,
+                        attributionId: $order->attribution->id
+                    )
+                );
+                $commission = $commissionResult->commission;
             }
 
             return response()->json([

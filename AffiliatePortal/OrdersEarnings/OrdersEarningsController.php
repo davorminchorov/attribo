@@ -19,12 +19,12 @@ class OrdersEarningsController extends Controller
 
         $earnings = CommissionEntry::query()
             ->where('affiliate_id', $affiliate->id)
-            ->with(['order' => function ($query) {
+            ->with(['order' => function ($query): void {
                 $query->select('id', 'external_id', 'total_denars', 'occurred_at');
             }])
             ->latest('occurred_at')
             ->paginate(20)
-            ->through(fn ($entry) => [
+            ->through(fn ($entry): array => [
                 'id' => $entry->id,
                 'order_external_id' => $entry->order?->external_id,
                 'order_total' => $entry->order?->total_denars,

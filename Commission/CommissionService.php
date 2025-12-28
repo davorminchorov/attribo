@@ -29,7 +29,7 @@ class CommissionService
                 ->where('affiliate_id', $attribution->affiliate_id)
                 ->where('status', 'active')
                 ->where('starts_at', '<=', $order->occurred_at)
-                ->where(function ($query) use ($order) {
+                ->where(function ($query) use ($order): void {
                     $query->whereNull('ends_at')
                         ->orWhere('ends_at', '>=', $order->occurred_at);
                 })

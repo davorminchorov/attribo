@@ -11,7 +11,7 @@ class RecordCommissionHandler
 {
     public function handle(RecordCommissionCommand $command): RecordCommissionResult
     {
-        return DB::transaction(function () use ($command) {
+        return DB::transaction(function () use ($command): \Commission\RecordCommissionResult {
             $order = Order::withoutGlobalScopes()->findOrFail($command->orderId);
             $attribution = OrderAttribution::findOrFail($command->attributionId);
 
@@ -32,7 +32,7 @@ class RecordCommissionHandler
                 ->where('affiliate_id', $attribution->affiliate_id)
                 ->where('status', 'active')
                 ->where('starts_at', '<=', $order->occurred_at)
-                ->where(function ($query) use ($order) {
+                ->where(function ($query) use ($order): void {
                     $query->whereNull('ends_at')
                         ->orWhere('ends_at', '>=', $order->occurred_at);
                 })

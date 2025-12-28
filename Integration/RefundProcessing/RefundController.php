@@ -12,7 +12,7 @@ use Integration\Money;
 class RefundController extends Controller
 {
     public function __construct(
-        private CommandBus $commandBus
+        private readonly CommandBus $commandBus
     ) {}
 
     public function refund(RefundOrderRequest $request, string $external_id): JsonResponse

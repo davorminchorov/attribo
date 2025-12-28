@@ -16,7 +16,7 @@ class ExportCommissionsHandler
             ->where('workspace_id', $query->workspaceId)
             ->withSum('commissionEntries as total_commission', 'amount_denars')
             ->get()
-            ->map(fn ($affiliate) => [
+            ->map(fn ($affiliate): array => [
                 'id' => $affiliate->id,
                 'display_name' => $affiliate->display_name,
                 'total_commission' => (int) ($affiliate->total_commission ?? 0),

@@ -6,7 +6,7 @@ use Illuminate\Container\Container;
 
 class LaravelCommandBus implements CommandBus
 {
-    public function __construct(private Container $container) {}
+    public function __construct(private readonly Container $container) {}
 
     public function dispatch(Command $command): mixed
     {
@@ -18,7 +18,7 @@ class LaravelCommandBus implements CommandBus
 
     private function resolveHandler(Command $command): string
     {
-        $commandClass = get_class($command);
+        $commandClass = $command::class;
 
         return str_replace('Command', 'Handler', $commandClass);
     }

@@ -12,7 +12,7 @@ trait BelongsToWorkspace
     {
         static::addGlobalScope(new WorkspaceScope);
 
-        static::creating(function (Model $model) {
+        static::creating(function (Model $model): void {
             if (Auth::hasUser() && Auth::user()->workspace_id && ! $model->workspace_id) {
                 $model->workspace_id = Auth::user()->workspace_id;
             }

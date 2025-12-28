@@ -24,7 +24,7 @@ class GetAffiliateMetricsHandler
             ])
             ->get();
 
-        return $metrics->map(fn ($affiliate) => new AffiliateMetrics(
+        return $metrics->map(fn ($affiliate): \MerchantPortal\Reporting\AffiliateMetrics => new AffiliateMetrics(
             id: $affiliate->id,
             displayName: $affiliate->display_name,
             revenue: (int) $affiliate->total_revenue,

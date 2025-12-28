@@ -12,12 +12,12 @@ use Integration\OrderTotals;
 class IngestOrderHandler
 {
     public function __construct(
-        private CommandBus $commandBus
+        private readonly CommandBus $commandBus
     ) {}
 
     public function handle(IngestOrderCommand $command): IngestOrderResult
     {
-        return DB::transaction(function () use ($command) {
+        return DB::transaction(function () use ($command): \Integration\OrderIngestion\IngestOrderResult {
             // Idempotency check
             $existingEvent = Order::withoutGlobalScopes()
                 ->where('workspace_id', $command->workspaceId)

@@ -21,7 +21,7 @@ readonly class DateRange
             return false;
         }
 
-        if ($this->endsAt === null) {
+        if (!$this->endsAt instanceof \Carbon\Carbon) {
             return true;
         }
 

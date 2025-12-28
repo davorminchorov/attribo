@@ -13,7 +13,7 @@ use Integration\OrderStatus;
 class OrderController extends Controller
 {
     public function __construct(
-        private CommandBus $commandBus
+        private readonly CommandBus $commandBus
     ) {}
 
     public function store(StoreOrderRequest $request): JsonResponse

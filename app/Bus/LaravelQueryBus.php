@@ -6,7 +6,7 @@ use Illuminate\Container\Container;
 
 class LaravelQueryBus implements QueryBus
 {
-    public function __construct(private Container $container) {}
+    public function __construct(private readonly Container $container) {}
 
     public function ask(Query $query): mixed
     {
@@ -18,7 +18,7 @@ class LaravelQueryBus implements QueryBus
 
     private function resolveHandler(Query $query): string
     {
-        $queryClass = get_class($query);
+        $queryClass = $query::class;
 
         return str_replace('Query', 'Handler', $queryClass);
     }

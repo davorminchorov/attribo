@@ -13,12 +13,12 @@ use Integration\OrderStatus;
 class ProcessRefundHandler
 {
     public function __construct(
-        private CommandBus $commandBus
+        private readonly CommandBus $commandBus
     ) {}
 
     public function handle(ProcessRefundCommand $command): ProcessRefundResult
     {
-        return DB::transaction(function () use ($command) {
+        return DB::transaction(function () use ($command): \Integration\RefundProcessing\ProcessRefundResult {
             // Find order
             $order = Order::withoutGlobalScopes()
                 ->where('workspace_id', $command->workspaceId)

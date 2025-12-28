@@ -10,7 +10,7 @@ class ManuallyAttributeOrderHandler
 {
     public function handle(ManuallyAttributeOrderCommand $command): ManuallyAttributeOrderResult
     {
-        return DB::transaction(function () use ($command) {
+        return DB::transaction(function () use ($command): \Attribution\ManuallyAttributeOrderResult {
             $order = Order::withoutGlobalScopes()->findOrFail($command->orderId);
 
             // Remove existing attribution if any

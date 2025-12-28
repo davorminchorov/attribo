@@ -17,8 +17,8 @@ use MerchantPortal\PromoCodeManagement\PromoCode;
 class UnattributedOrderController extends Controller
 {
     public function __construct(
-        private QueryBus $queryBus,
-        private CommandBus $commandBus
+        private readonly QueryBus $queryBus,
+        private readonly CommandBus $commandBus
     ) {}
 
     /**
