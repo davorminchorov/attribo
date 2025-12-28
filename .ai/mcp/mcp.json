@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "laravel-boost": {
+      "command": "spin",
+      "args": [
+        "run",
+        "php",
+        "artisan",
+        "boost:mcp"
+      ]
+    }
+  }
+}
