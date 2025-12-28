@@ -1,59 +1,76 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Attribo
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Attribo is a multi-tenant affiliate marketing SaaS focused on **promo-code attribution**. It allows merchants to track influencer performance and manage commissions without the need for complex link or click tracking in its initial phase.
 
-## About Laravel
+## Key Features (MVP)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Multi-tenancy**: Workspace-based isolation for different businesses.
+- **Promo-Code Attribution**: Unique global promo codes per workspace.
+- **Commission Engine**: Ledger-based tracking of earnings and adjustments (refunds).
+- **Integration API**: Backend-only server-to-server integration for orders and refunds.
+- **Operational Queues**: Handle unattributed orders and items needing review.
+- **Merchant & Affiliate Portals**: Dedicated dashboards for both businesses and influencers.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Documentation
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Detailed documentation for the project can be found in the `docs/affiliate-saas` folder:
 
-## Learning Laravel
+- [01 — Overview](./docs/affiliate-saas/01-overview.md)
+- [02 — Data Model](./docs/affiliate-saas/02-data-model.md)
+- [03 — Commission Engine](./docs/affiliate-saas/03-commission-engine.md)
+- [04 — Integration API](./docs/affiliate-saas/04-integration-api.md)
+- [05 — Merchant & Affiliate UX](./docs/affiliate-saas/05-merchant-affiliate-ux.md)
+- [06 — Build Plan](./docs/affiliate-saas/06-build-plan.md)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Installation
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+This project uses [ServersideUp Spin](https://serversideup.net/open-source/spin/) (Docker wrapper) for local development.
 
-## Laravel Sponsors
+### Prerequisites
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- [Docker Desktop](https://www.docker.com/products/docker-desktop)
+- Composer (optional, if you want to run commands outside Docker)
 
-### Premium Partners
+### Setup Instructions
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/davorminchorov/attribo.git
+   cd attribo
+   ```
 
-## Contributing
+2. **Install dependencies:**
+   If you have PHP and Composer installed locally:
+   ```bash
+   composer install
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+3. **Configure environment:**
+   ```bash
+   cp .env.example .env
+   ```
+   *Note: Update the database credentials and other settings in `.env` if necessary.*
 
-## Code of Conduct
+4. **Start the application:**
+   ```bash
+   spin up -d
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+5. **Generate application key:**
+   ```bash
+   spin run php artisan key:generate
+   ```
 
-## Security Vulnerabilities
+6. **Run migrations:**
+   ```bash
+   spin run php artisan migrate
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+7. **Install Frontend dependencies and build:**
+   ```bash
+   spin run php npm install
+   spin run php npm run build
+   ```
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+8. **Access the application:**
+   The application will be available at [https://attribo.dev.test/](https://attribo.dev.test/) (or the URL defined in your `.env` file).
