@@ -3,8 +3,8 @@
 namespace Commission;
 
 use App\Bus\DispatchesDomainEvents;
+use App\Database\TransactionManagerInterface;
 use Attribution\OrderAttributionRepositoryInterface;
-use Illuminate\Support\Facades\DB;
 
 final readonly class RecordCommissionHandler
 {
@@ -15,11 +15,12 @@ final readonly class RecordCommissionHandler
         private CommissionEntryRepositoryInterface $commissionEntryRepository,
         private OrderAttributionRepositoryInterface $attributionRepository,
         private AffiliateContractRepositoryInterface $contractRepository,
+        private TransactionManagerInterface $transactionManager,
     ) {}
 
     public function handle(RecordCommissionCommand $command): RecordCommissionResult
     {
-        return DB::transaction(function () use ($command): RecordCommissionResult {
+        return $this->transactionManager->transaction(function () use ($command): RecordCommissionResult {
             // 1. Idempotency check (handler responsibility - infrastructure)
             $order = $this->orderRepository->findById($command->orderId);
 

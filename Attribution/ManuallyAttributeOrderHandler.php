@@ -3,7 +3,7 @@
 namespace Attribution;
 
 use App\Bus\DispatchesDomainEvents;
-use Illuminate\Support\Facades\DB;
+use App\Database\TransactionManagerInterface;
 use Integration\OrderRepositoryInterface;
 
 final readonly class ManuallyAttributeOrderHandler
@@ -12,11 +12,12 @@ final readonly class ManuallyAttributeOrderHandler
 
     public function __construct(
         private OrderRepositoryInterface $orderRepository,
+        private TransactionManagerInterface $transactionManager,
     ) {}
 
     public function handle(ManuallyAttributeOrderCommand $command): ManuallyAttributeOrderResult
     {
-        return DB::transaction(function () use ($command): ManuallyAttributeOrderResult {
+        return $this->transactionManager->transaction(function () use ($command): ManuallyAttributeOrderResult {
             // 1. Load aggregate
             $order = $this->orderRepository->findById($command->orderId);
 

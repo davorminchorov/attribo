@@ -3,7 +3,7 @@
 namespace Integration\OrderIngestion;
 
 use App\Bus\DispatchesDomainEvents;
-use Illuminate\Support\Facades\DB;
+use App\Database\TransactionManagerInterface;
 use Integration\OrderRepositoryInterface;
 use Integration\OrderTotals;
 
@@ -13,11 +13,12 @@ final readonly class IngestOrderHandler
 
     public function __construct(
         private OrderRepositoryInterface $orderRepository,
+        private TransactionManagerInterface $transactionManager,
     ) {}
 
     public function handle(IngestOrderCommand $command): IngestOrderResult
     {
-        return DB::transaction(function () use ($command): IngestOrderResult {
+        return $this->transactionManager->transaction(function () use ($command): IngestOrderResult {
             // 1. Idempotency check (handler responsibility - infrastructure)
             $existingEvent = $this->orderRepository->findByWorkspaceAndExternalEventId(
                 $command->workspaceId,

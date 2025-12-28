@@ -4,18 +4,19 @@ namespace MerchantPortal\NeedsReviewQueue;
 
 use App\Bus\CommandBus;
 use App\Bus\QueryBus;
+use App\Database\TransactionManagerInterface;
 use App\Http\Controllers\Controller;
 use Commission\RecordCommissionCommand;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use MerchantPortal\Order;
 
 class NeedsReviewOrderController extends Controller
 {
     public function __construct(
         private readonly QueryBus $queryBus,
-        private readonly CommandBus $commandBus
+        private readonly CommandBus $commandBus,
+        private readonly TransactionManagerInterface $transactionManager,
     ) {}
 
     /**
@@ -43,7 +44,7 @@ class NeedsReviewOrderController extends Controller
             'recalculate_commission' => ['boolean'],
         ]);
 
-        return DB::transaction(function () use ($order, $validated) {
+        return $this->transactionManager->transaction(function () use ($order, $validated) {
             $order->needs_review = false;
             $order->save();
 

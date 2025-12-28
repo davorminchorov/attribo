@@ -3,8 +3,8 @@
 namespace Integration\RefundProcessing;
 
 use App\Bus\DispatchesDomainEvents;
+use App\Database\TransactionManagerInterface;
 use Commission\CommissionEntryRepositoryInterface;
-use Illuminate\Support\Facades\DB;
 use Integration\OrderRepositoryInterface;
 
 final readonly class ProcessRefundHandler
@@ -14,11 +14,12 @@ final readonly class ProcessRefundHandler
     public function __construct(
         private OrderRepositoryInterface $orderRepository,
         private CommissionEntryRepositoryInterface $commissionEntryRepository,
+        private TransactionManagerInterface $transactionManager,
     ) {}
 
     public function handle(ProcessRefundCommand $command): ProcessRefundResult
     {
-        return DB::transaction(function () use ($command): ProcessRefundResult {
+        return $this->transactionManager->transaction(function () use ($command): ProcessRefundResult {
             // Find order
             $order = $this->orderRepository->findByWorkspaceAndExternalId(
                 $command->workspaceId,

@@ -4,12 +4,12 @@ namespace MerchantPortal\UnattributedOrdersQueue;
 
 use App\Bus\CommandBus;
 use App\Bus\QueryBus;
+use App\Database\TransactionManagerInterface;
 use App\Http\Controllers\Controller;
 use Attribution\ManuallyAttributeOrderCommand;
 use Commission\RecordCommissionCommand;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use MerchantPortal\Affiliate;
 use MerchantPortal\Order;
 use MerchantPortal\PromoCodeManagement\PromoCode;
@@ -18,7 +18,8 @@ class UnattributedOrderController extends Controller
 {
     public function __construct(
         private readonly QueryBus $queryBus,
-        private readonly CommandBus $commandBus
+        private readonly CommandBus $commandBus,
+        private readonly TransactionManagerInterface $transactionManager,
     ) {}
 
     /**
@@ -58,7 +59,7 @@ class UnattributedOrderController extends Controller
                 ->findOrFail($validated['promo_code_id']);
         }
 
-        return DB::transaction(function () use ($order, $affiliate, $promoCode) {
+        return $this->transactionManager->transaction(function () use ($order, $affiliate, $promoCode) {
             $attributionResult = $this->commandBus->dispatch(
                 new ManuallyAttributeOrderCommand(
                     orderId: $order->id,

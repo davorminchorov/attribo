@@ -3,7 +3,7 @@
 namespace Commission;
 
 use App\Bus\DispatchesDomainEvents;
-use Illuminate\Support\Facades\DB;
+use App\Database\TransactionManagerInterface;
 use Integration\OrderRepositoryInterface;
 
 final readonly class RecordRefundAdjustmentHandler
@@ -13,11 +13,12 @@ final readonly class RecordRefundAdjustmentHandler
     public function __construct(
         private OrderRepositoryInterface $orderRepository,
         private CommissionEntryRepositoryInterface $commissionEntryRepository,
+        private TransactionManagerInterface $transactionManager,
     ) {}
 
     public function handle(RecordRefundAdjustmentCommand $command): RecordRefundAdjustmentResult
     {
-        return DB::transaction(function () use ($command): RecordRefundAdjustmentResult {
+        return $this->transactionManager->transaction(function () use ($command): RecordRefundAdjustmentResult {
             // 1. Load aggregates (handler responsibility - infrastructure)
             $order = $this->orderRepository->findById($command->orderId);
 

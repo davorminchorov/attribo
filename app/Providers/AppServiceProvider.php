@@ -26,6 +26,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CommandBus::class, LaravelCommandBus::class);
         $this->app->bind(QueryBus::class, LaravelQueryBus::class);
 
+        // Database Infrastructure
+        $this->app->bind(
+            \App\Database\TransactionManagerInterface::class,
+            \App\Database\LaravelTransactionManager::class
+        );
+
         // Attribution Repositories
         $this->app->bind(
             \Attribution\PromoCodeRepositoryInterface::class,
