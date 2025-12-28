@@ -20,6 +20,20 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/needs-review-orders', [\App\Http\Controllers\Ops\NeedsReviewOrderController::class, 'index']);
         Route::post('/orders/{order}/resolve-review', [\App\Http\Controllers\Ops\NeedsReviewOrderController::class, 'resolve']);
     });
+
+    Route::prefix('reports')->group(function () {
+        Route::prefix('merchant')->group(function () {
+            Route::get('/summary', [\App\Http\Controllers\Reports\MerchantDashboardController::class, 'summary']);
+            Route::get('/affiliates', [\App\Http\Controllers\Reports\MerchantDashboardController::class, 'affiliateMetrics']);
+            Route::get('/promo-codes', [\App\Http\Controllers\Reports\MerchantDashboardController::class, 'promoCodeMetrics']);
+            Route::get('/export-commissions', [\App\Http\Controllers\Reports\MerchantDashboardController::class, 'exportCommissions']);
+        });
+
+        Route::prefix('affiliate')->group(function () {
+            Route::get('/summary', [\App\Http\Controllers\Reports\AffiliateDashboardController::class, 'summary']);
+            Route::get('/earnings', [\App\Http\Controllers\Reports\AffiliateDashboardController::class, 'earnings']);
+        });
+    });
 });
 
 Route::prefix('integrations')->middleware('auth.workspace')->group(function () {
