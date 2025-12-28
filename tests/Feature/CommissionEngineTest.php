@@ -3,12 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Affiliate;
-use App\Models\AffiliateContract;
 use App\Models\CommissionEntry;
 use App\Models\Order;
-use App\Models\PromoCode;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use MerchantPortal\ContractConfiguration\MerchantPortalAffiliateContract;
+use MerchantPortal\PromoCodeManagement\MerchantPortalPromoCode;
 use Tests\TestCase;
 
 class CommissionEngineTest extends TestCase
@@ -36,14 +36,14 @@ class CommissionEngineTest extends TestCase
     public function test_it_attributes_order_and_creates_commission_entry_with_percent_net(): void
     {
         // 1. Setup Promo Code and Contract
-        PromoCode::factory()->create([
+        MerchantPortalPromoCode::factory()->create([
             'workspace_id' => $this->workspace->id,
             'affiliate_id' => $this->affiliate->id,
             'code' => 'AFFILIATE10',
             'status' => 'active',
         ]);
 
-        AffiliateContract::factory()->create([
+        MerchantPortalAffiliateContract::factory()->create([
             'workspace_id' => $this->workspace->id,
             'affiliate_id' => $this->affiliate->id,
             'commission_type' => 'percent_net',
@@ -99,14 +99,14 @@ class CommissionEngineTest extends TestCase
     public function test_it_attributes_order_and_creates_commission_entry_with_fixed_per_order(): void
     {
         // 1. Setup Promo Code and Contract
-        PromoCode::factory()->create([
+        MerchantPortalPromoCode::factory()->create([
             'workspace_id' => $this->workspace->id,
             'affiliate_id' => $this->affiliate->id,
             'code' => 'FIXED50',
             'status' => 'active',
         ]);
 
-        AffiliateContract::factory()->create([
+        MerchantPortalAffiliateContract::factory()->create([
             'workspace_id' => $this->workspace->id,
             'affiliate_id' => $this->affiliate->id,
             'commission_type' => 'fixed_per_order',
@@ -191,7 +191,7 @@ class CommissionEngineTest extends TestCase
     public function test_it_marks_order_needs_review_if_no_active_contract_found(): void
     {
         // Setup Promo Code but NO contract
-        PromoCode::factory()->create([
+        MerchantPortalPromoCode::factory()->create([
             'workspace_id' => $this->workspace->id,
             'affiliate_id' => $this->affiliate->id,
             'code' => 'NOCONTRACT',

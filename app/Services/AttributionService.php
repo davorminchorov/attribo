@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\OrderAttribution;
-use App\Models\PromoCode;
 use Illuminate\Support\Facades\DB;
+use MerchantPortal\PromoCodeManagement\MerchantPortalPromoCode;
 
 class AttributionService
 {
@@ -18,7 +18,7 @@ class AttributionService
             return null;
         }
 
-        $promoCode = PromoCode::withoutGlobalScopes()
+        $promoCode = MerchantPortalPromoCode::withoutGlobalScopes()
             ->where('workspace_id', $order->workspace_id)
             ->where('code', $order->promo_code_text)
             ->where('status', 'active')
@@ -47,7 +47,7 @@ class AttributionService
     /**
      * Manually attribute an order to an affiliate.
      */
-    public function manuallyAttributeOrder(Order $order, \App\Models\Affiliate $affiliate, ?PromoCode $promoCode = null): OrderAttribution
+    public function manuallyAttributeOrder(Order $order, \App\Models\Affiliate $affiliate, ?MerchantPortalPromoCode $promoCode = null): OrderAttribution
     {
         return DB::transaction(function () use ($order, $affiliate, $promoCode) {
             // Remove existing attribution if any (though typically it should be unattributed)
