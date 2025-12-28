@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
-class Milestone6Test extends TestCase
+class ReportingTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -11,7 +11,7 @@ use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class Milestone5Test extends TestCase
+class OperationsTest extends TestCase
 {
     use RefreshDatabase;
 

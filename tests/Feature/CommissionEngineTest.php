@@ -11,7 +11,7 @@ use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class Milestone4Test extends TestCase
+class CommissionEngineTest extends TestCase
 {
     use RefreshDatabase;
 
