@@ -6,7 +6,7 @@ final readonly class EloquentPromoCodeRepository implements PromoCodeRepositoryI
 {
     public function findActiveByCodeAndWorkspace(string $code, int $workspaceId): ?PromoCode
     {
-        return PromoCode::query()->withoutGlobalScopes()()
+        return PromoCode::query()->withoutGlobalScopes()
             ->where('workspace_id', $workspaceId)
             ->where('code', $code)
             ->where('status', 'active')

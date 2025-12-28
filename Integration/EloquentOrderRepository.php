@@ -6,12 +6,12 @@ final readonly class EloquentOrderRepository implements OrderRepositoryInterface
 {
     public function findById(int $id): Order
     {
-        return Order::query()->withoutGlobalScopes()()->findOrFail($id);
+        return Order::query()->withoutGlobalScopes()->findOrFail($id);
     }
 
     public function findByWorkspaceAndExternalEventId(int $workspaceId, string $externalEventId): ?Order
     {
-        return Order::query()->withoutGlobalScopes()()
+        return Order::query()->withoutGlobalScopes()
             ->where('workspace_id', $workspaceId)
             ->where('external_event_id', $externalEventId)
             ->first();
@@ -19,7 +19,7 @@ final readonly class EloquentOrderRepository implements OrderRepositoryInterface
 
     public function findByWorkspaceAndExternalId(int $workspaceId, string $externalId): ?Order
     {
-        return Order::query()->withoutGlobalScopes()()
+        return Order::query()->withoutGlobalScopes()
             ->where('workspace_id', $workspaceId)
             ->where('external_id', $externalId)
             ->firstOrFail();
@@ -27,7 +27,7 @@ final readonly class EloquentOrderRepository implements OrderRepositoryInterface
 
     public function firstOrNewByWorkspaceAndExternalId(int $workspaceId, string $externalId): Order
     {
-        return Order::query()->withoutGlobalScopes()()->firstOrNew([
+        return Order::query()->withoutGlobalScopes()->firstOrNew([
             'workspace_id' => $workspaceId,
             'external_id' => $externalId,
         ]);

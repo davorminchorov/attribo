@@ -13,7 +13,7 @@ final readonly class EloquentCommissionEntryRepository implements CommissionEntr
 
     public function findByWorkspaceAndExternalEventId(int $workspaceId, string $externalEventId): ?CommissionEntry
     {
-        return CommissionEntry::query()->withoutGlobalScopes()()
+        return CommissionEntry::query()->withoutGlobalScopes()
             ->where('workspace_id', $workspaceId)
             ->where('external_event_id', $externalEventId)
             ->first();
