@@ -23,27 +23,56 @@
   - Form Requests with multi-tenant aware validation ✓
 
 ## Milestone 3 — Integrations API *
-- Workspace secret API keys (create/rotate/revoke) *
-- Endpoints:
-  - POST /api/integrations/orders
-  - POST /api/integrations/orders/{external_id}/refunds
-  - GET /api/integrations/promo-codes/{code}
-- Idempotency via `event_id`
+- **API Authentication** *
+  - Workspace secret API keys (create/rotate/revoke) *
+  - Implementation of `auth:sanctum` or simple header-based lookup for `WORKSPACE_SECRET_KEY` *
+- **Endpoints Implementation**
+  - `POST /api/integrations/orders`:
+    - Upsert order by `(workspace_id, external_id)`
+    - Perform initial attribution attempt
+    - Idempotency check via `event_id`
+  - `POST /api/integrations/orders/{external_id}/refunds`:
+    - Update order status
+    - Create proportional negative adjustment entries
+  - `GET /api/integrations/promo-codes/{code}`:
+    - Quick validation for merchant systems
+- **Idempotency & Reliability**
+  - Global uniqueness constraint on `(workspace_id, external_event_id)`
+  - Handling of currency mismatch (only MKD allowed)
+  - Totals consistency validation (sets `needs_review=true`)
 
 ## Milestone 4 — Attribution + commission ledger
-- Order attribution by promo code
-- Commission calculation on net basis
-- Ledger entry creation for:
-  - order paid (earning)
-  - refunds (proportional adjustment)
+- **Attribution Logic**
+  - Exact match lookup on `(workspace_id, promo_code_text)`
+  - Creation of `order_attributions` records
+  - Tracking of `attribution_status` (attributed/unattributed)
+- **Commission Engine**
+  - Implementation of `percent_net` calculation (subtotal - discounts - tax - shipping)
+  - Implementation of `fixed_per_order` calculation
+  - Snapshotting contract configuration into `rule_snapshot` on ledger entries
+- **Ledger (Source of Truth)**
+  - Creation of `commission_entries` for every earning and adjustment
+  - Signed integer storage for `amount_denars`
+  - Computed "Owed" value via `SUM(amount_denars)`
 
 ## Milestone 5 — Ops queues
-- Unattributed orders queue + manual resolution flow (contract-based)
-- Needs review queue + reason surfacing
+- **Unattributed Orders Queue**
+  - Manual resolution UI to link unattributed orders to affiliates/promo codes
+  - Triggering commission calculation upon manual resolution
+- **Needs Review Queue**
+  - Surfacing orders with totals mismatch or invalid refund ratios
+  - Automated "Needs Review" triggers for attributed orders without active contracts at the time of purchase
+- **Manual Adjustments**
+  - Stable idempotency keys for manual resolutions (`manual:resolve:{order_id}`)
 
 ## Milestone 6 — Reporting
-- Merchant dashboards + exports
-- Affiliate portal dashboards
+- **Merchant Dashboards**
+  - Aggregate metrics by Affiliate and Promo Code
+  - Revenue, Commission Owed, and Usage Count
+  - CSV exports for payment processing
+- **Affiliate Portal**
+  - Simple dashboard showing "Total Owed" and "Active Codes"
+  - Order-level earnings visibility (with masking if required)
 
 ## Suggested acceptance criteria
 - Same integration event sent twice does not duplicate ledger entries.
