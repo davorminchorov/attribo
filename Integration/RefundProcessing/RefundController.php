@@ -5,6 +5,7 @@ namespace Integration\RefundProcessing;
 use App\Bus\CommandBus;
 use App\Http\Controllers\Controller;
 use App\Models\Workspace;
+use App\Time\ClockInterface;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Integration\Money;
@@ -12,7 +13,8 @@ use Integration\Money;
 class RefundController extends Controller
 {
     public function __construct(
-        private readonly CommandBus $commandBus
+        private readonly CommandBus $commandBus,
+        private readonly ClockInterface $clock,
     ) {}
 
     public function refund(RefundOrderRequest $request, string $external_id): JsonResponse
@@ -27,16 +29,16 @@ class RefundController extends Controller
             orderExternalId: $external_id,
             eventId: $validated['event_id'],
             refundAmount: Money::fromDenars($validated['amount']),
-            occurredAt: Carbon::parse($validated['occurred_at'] ?? now())
+            occurredAt: Carbon::parse($validated['occurred_at'] ?? $this->clock->now()->format('Y-m-d H:i:s'))
         );
 
         $result = $this->commandBus->dispatch($command);
 
         if ($result->isIdempotent) {
-            return response()->json(['message' => 'Refund event already processed.'], 200);
+            return new JsonResponse(['message' => 'Refund event already processed.'], 200);
         }
 
-        return response()->json([
+        return new JsonResponse([
             'message' => 'Refund processed successfully.',
         ], 200);
     }

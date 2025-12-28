@@ -170,7 +170,7 @@ final class Order extends Model
             'promo_code_id' => $promoCode->id,
             'affiliate_id' => $promoCode->affiliate_id,
             'attribution_method' => $method->value,
-            'attributed_at' => now(),
+            'attributed_at' => new \DateTimeImmutable(),
         ]);
 
         // Update order state
@@ -211,7 +211,7 @@ final class Order extends Model
             'promo_code_id' => $promoCodeId,
             'affiliate_id' => $affiliateId,
             'attribution_method' => $method->value,
-            'attributed_at' => now(),
+            'attributed_at' => new \DateTimeImmutable(),
         ]);
 
         // Update order state

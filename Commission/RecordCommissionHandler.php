@@ -4,6 +4,7 @@ namespace Commission;
 
 use App\Bus\EventDispatcherInterface;
 use App\Database\TransactionManagerInterface;
+use App\Time\ClockInterface;
 use Attribution\OrderAttributionRepositoryInterface;
 
 final readonly class RecordCommissionHandler
@@ -15,6 +16,7 @@ final readonly class RecordCommissionHandler
         private AffiliateContractRepositoryInterface $contractRepository,
         private TransactionManagerInterface $transactionManager,
         private EventDispatcherInterface $eventDispatcher,
+        private ClockInterface $clock,
     ) {}
 
     public function handle(RecordCommissionCommand $command): RecordCommissionResult
@@ -53,7 +55,7 @@ final readonly class RecordCommissionHandler
 
             // 3. Execute business logic (aggregate responsibility)
             $externalEventId = $order->external_event_id
-                ?? "manual:resolve:{$order->id}:".now()->timestamp;
+                ?? "manual:resolve:{$order->id}:".$this->clock->now()->getTimestamp();
 
             $commission = $order->recordCommission(
                 contract: $contract,

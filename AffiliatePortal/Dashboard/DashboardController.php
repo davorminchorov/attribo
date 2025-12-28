@@ -27,7 +27,7 @@ class DashboardController extends Controller
             ->where('status', 'active')
             ->pluck('code');
 
-        return response()->json([
+        return new JsonResponse([
             'total_owed' => (int) $totalOwed,
             'active_codes' => $activeCodes,
         ]);

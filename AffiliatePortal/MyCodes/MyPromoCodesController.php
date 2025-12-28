@@ -21,6 +21,6 @@ class MyPromoCodesController extends Controller
             ->where('affiliate_id', $affiliate->id)
             ->get();
 
-        return response()->json($promoCodes);
+        return new JsonResponse($promoCodes);
     }
 }

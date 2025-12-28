@@ -35,7 +35,7 @@ class UnattributedOrderController extends Controller
             )
         );
 
-        return response()->json($orders);
+        return new JsonResponse($orders);
     }
 
     /**
@@ -75,7 +75,7 @@ class UnattributedOrderController extends Controller
                 )
             );
 
-            return response()->json([
+            return new JsonResponse([
                 'message' => 'Order attributed successfully.',
                 'attribution' => $attributionResult->attribution,
                 'commission' => $commissionResult->commission,

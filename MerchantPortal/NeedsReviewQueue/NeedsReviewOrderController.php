@@ -32,7 +32,7 @@ class NeedsReviewOrderController extends Controller
             )
         );
 
-        return response()->json($orders);
+        return new JsonResponse($orders);
     }
 
     /**
@@ -59,7 +59,7 @@ class NeedsReviewOrderController extends Controller
                 $commission = $commissionResult->commission;
             }
 
-            return response()->json([
+            return new JsonResponse([
                 'message' => 'Order review resolved.',
                 'order' => $order,
                 'commission' => $commission,

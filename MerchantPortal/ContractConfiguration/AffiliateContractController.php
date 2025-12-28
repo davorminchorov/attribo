@@ -20,7 +20,7 @@ class AffiliateContractController extends Controller
 
         $contracts = AffiliateContract::where('workspace_id', $request->user()->workspace_id)->get();
 
-        return response()->json($contracts);
+        return new JsonResponse($contracts);
     }
 
     /**
@@ -35,7 +35,7 @@ class AffiliateContractController extends Controller
             'workspace_id' => $request->user()->workspace_id,
         ]);
 
-        return response()->json($contract, 201);
+        return new JsonResponse($contract, 201);
     }
 
     /**
@@ -45,7 +45,7 @@ class AffiliateContractController extends Controller
     {
         $this->authorize('view', $affiliateContract);
 
-        return response()->json($affiliateContract);
+        return new JsonResponse($affiliateContract);
     }
 
     /**
@@ -57,7 +57,7 @@ class AffiliateContractController extends Controller
 
         $affiliateContract->update($request->validated());
 
-        return response()->json($affiliateContract);
+        return new JsonResponse($affiliateContract);
     }
 
     /**
@@ -69,6 +69,6 @@ class AffiliateContractController extends Controller
 
         $affiliateContract->delete();
 
-        return response()->json(null, 204);
+        return new JsonResponse(null, 204);
     }
 }

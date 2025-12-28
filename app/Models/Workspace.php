@@ -25,7 +25,7 @@ final class Workspace extends Model
     {
         $this->update([
             'secret_key' => bin2hex(random_bytes(32)),
-            'key_rotated_at' => now(),
+            'key_rotated_at' => new \DateTimeImmutable(),
         ]);
     }
 

@@ -4,6 +4,7 @@ namespace MerchantPortal\Reporting;
 
 use App\Bus\QueryBus;
 use App\Http\Controllers\Controller;
+use App\Time\ClockInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -11,7 +12,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ReportingController extends Controller
 {
     public function __construct(
-        private readonly QueryBus $queryBus
+        private readonly QueryBus $queryBus,
+        private readonly ClockInterface $clock,
     ) {}
 
     public function summary(Request $request): JsonResponse
@@ -20,7 +22,7 @@ class ReportingController extends Controller
             new GetWorkspaceSummaryQuery($request->user()->workspace_id)
         );
 
-        return response()->json([
+        return new JsonResponse([
             'revenue' => $summary->revenue,
             'commission_owed' => $summary->commissionOwed,
             'usage_count' => $summary->usageCount,
@@ -33,7 +35,7 @@ class ReportingController extends Controller
             new GetAffiliateMetricsQuery($request->user()->workspace_id)
         );
 
-        return response()->json(array_map(fn ($metric): array => [
+        return new JsonResponse(array_map(fn ($metric): array => [
             'id' => $metric->id,
             'display_name' => $metric->displayName,
             'revenue' => $metric->revenue,
@@ -48,7 +50,7 @@ class ReportingController extends Controller
             new GetPromoCodeMetricsQuery($request->user()->workspace_id)
         );
 
-        return response()->json(array_map(fn ($metric): array => [
+        return new JsonResponse(array_map(fn ($metric): array => [
             'id' => $metric->id,
             'code' => $metric->code,
             'affiliate_name' => $metric->affiliateName,
@@ -62,7 +64,7 @@ class ReportingController extends Controller
     {
         $headers = [
             'Content-type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename=commissions-export-'.now()->format('Y-m-d').'.csv',
+            'Content-Disposition' => 'attachment; filename=commissions-export-'.$this->clock->now()->format('Y-m-d').'.csv',
             'Pragma' => 'no-cache',
             'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
             'Expires' => '0',

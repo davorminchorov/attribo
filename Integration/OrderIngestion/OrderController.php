@@ -40,10 +40,10 @@ class OrderController extends Controller
         $result = $this->commandBus->dispatch($command);
 
         if ($result->isIdempotent) {
-            return response()->json(['message' => 'Event already processed.'], 200);
+            return new JsonResponse(['message' => 'Event already processed.'], 200);
         }
 
-        return response()->json([
+        return new JsonResponse([
             'message' => 'Order processed successfully.',
             'id' => $result->order->id,
             'needs_review' => $result->order->needs_review,

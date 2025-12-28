@@ -38,6 +38,12 @@ class AppServiceProvider extends ServiceProvider
             \App\Bus\LaravelEventDispatcher::class
         );
 
+        // Time Infrastructure
+        $this->app->singleton(
+            \App\Time\ClockInterface::class,
+            \App\Time\SystemClock::class
+        );
+
         // Attribution Repositories
         $this->app->bind(
             \Attribution\PromoCodeRepositoryInterface::class,

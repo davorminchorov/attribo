@@ -20,13 +20,13 @@ class PromoCodeController extends Controller
             ->first();
 
         if (! $promoCode) {
-            return response()->json([
+            return new JsonResponse([
                 'valid' => false,
                 'message' => 'Promo code not found.',
             ], 404);
         }
 
-        return response()->json([
+        return new JsonResponse([
             'valid' => true,
             'code' => $promoCode->code,
             'affiliate_id' => $promoCode->affiliate_id,

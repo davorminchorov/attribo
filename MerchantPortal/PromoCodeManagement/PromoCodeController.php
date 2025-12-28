@@ -20,7 +20,7 @@ class PromoCodeController extends Controller
 
         $promoCodes = PromoCode::where('workspace_id', $request->user()->workspace_id)->get();
 
-        return response()->json($promoCodes);
+        return new JsonResponse($promoCodes);
     }
 
     /**
@@ -35,7 +35,7 @@ class PromoCodeController extends Controller
             'workspace_id' => $request->user()->workspace_id,
         ]);
 
-        return response()->json($promoCode, 201);
+        return new JsonResponse($promoCode, 201);
     }
 
     /**
@@ -45,7 +45,7 @@ class PromoCodeController extends Controller
     {
         $this->authorize('view', $promoCode);
 
-        return response()->json($promoCode);
+        return new JsonResponse($promoCode);
     }
 
     /**
@@ -57,7 +57,7 @@ class PromoCodeController extends Controller
 
         $promoCode->update($request->validated());
 
-        return response()->json($promoCode);
+        return new JsonResponse($promoCode);
     }
 
     /**
@@ -69,6 +69,6 @@ class PromoCodeController extends Controller
 
         $promoCode->delete();
 
-        return response()->json(null, 204);
+        return new JsonResponse(null, 204);
     }
 }

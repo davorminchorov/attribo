@@ -34,6 +34,6 @@ class OrdersEarningsController extends Controller
                 'occurred_at' => $entry->occurred_at,
             ]);
 
-        return response()->json($earnings);
+        return new JsonResponse($earnings);
     }
 }
