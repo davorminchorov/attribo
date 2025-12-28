@@ -2,8 +2,9 @@
 
 namespace MerchantPortal\PromoCodeManagement;
 
-use App\Http\Requests\StorePromoCodeRequest;
-use App\Http\Requests\UpdatePromoCodeRequest;
+use App\Http\Controllers\Controller;
+use MerchantPortal\PromoCodeManagement\MerchantPortalStorePromoCodeRequest;
+use MerchantPortal\PromoCodeManagement\MerchantPortalUpdatePromoCodeRequest;
 use MerchantPortal\PromoCodeManagement\MerchantPortalPromoCode;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
@@ -28,7 +29,7 @@ class MerchantPortalPromoCodeController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StorePromoCodeRequest $request): JsonResponse
+    public function store(MerchantPortalStorePromoCodeRequest $request): JsonResponse
     {
         $this->authorize('create', MerchantPortalPromoCode::class);
 
@@ -40,7 +41,7 @@ class MerchantPortalPromoCodeController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(PromoCode $promoCode): JsonResponse
+    public function show(MerchantPortalPromoCode $promoCode): JsonResponse
     {
         $this->authorize('view', $promoCode);
 
@@ -50,7 +51,7 @@ class MerchantPortalPromoCodeController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdatePromoCodeRequest $request, PromoCode $promoCode): JsonResponse
+    public function update(MerchantPortalUpdatePromoCodeRequest $request, MerchantPortalPromoCode $promoCode): JsonResponse
     {
         $this->authorize('update', $promoCode);
 
@@ -62,7 +63,7 @@ class MerchantPortalPromoCodeController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(PromoCode $promoCode): JsonResponse
+    public function destroy(MerchantPortalPromoCode $promoCode): JsonResponse
     {
         $this->authorize('delete', $promoCode);
 

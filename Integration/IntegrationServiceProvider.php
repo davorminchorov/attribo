@@ -1,0 +1,33 @@
+<?php
+
+namespace Integration;
+
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+
+class IntegrationServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        //
+    }
+
+    public function boot(): void
+    {
+        $this->registerPolicies();
+        $this->registerRoutes();
+    }
+
+    protected function registerPolicies(): void
+    {
+        // Policies will be registered here as we migrate integration slices
+    }
+
+    protected function registerRoutes(): void
+    {
+        Route::middleware(['api', 'auth.workspace'])
+            ->prefix('integrations')
+            ->group(__DIR__ . '/routes.php');
+    }
+}

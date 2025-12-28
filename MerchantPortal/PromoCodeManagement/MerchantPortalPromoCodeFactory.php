@@ -5,10 +5,12 @@ namespace MerchantPortal\PromoCodeManagement;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\PromoCode>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\MerchantPortal\PromoCodeManagement\MerchantPortalPromoCode>
  */
 class MerchantPortalPromoCodeFactory extends Factory
 {
+    protected $model = MerchantPortalPromoCode::class;
+
     /**
      * Define the model's default state.
      *

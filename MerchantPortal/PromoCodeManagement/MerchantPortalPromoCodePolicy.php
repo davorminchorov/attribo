@@ -5,7 +5,7 @@ namespace MerchantPortal\PromoCodeManagement;
 use MerchantPortal\PromoCodeManagement\MerchantPortalPromoCode;
 use App\Models\User;
 
-class PromoCodePolicy
+class MerchantPortalPromoCodePolicy
 {
     /**
      * Determine whether the user can view any models.
@@ -18,7 +18,7 @@ class PromoCodePolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, PromoCode $promoCode): bool
+    public function view(User $user, MerchantPortalPromoCode $promoCode): bool
     {
         return $user->workspace_id === $promoCode->workspace_id;
     }
@@ -34,7 +34,7 @@ class PromoCodePolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, PromoCode $promoCode): bool
+    public function update(User $user, MerchantPortalPromoCode $promoCode): bool
     {
         return $user->workspace_id === $promoCode->workspace_id;
     }
@@ -42,7 +42,7 @@ class PromoCodePolicy
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, PromoCode $promoCode): bool
+    public function delete(User $user, MerchantPortalPromoCode $promoCode): bool
     {
         return $user->workspace_id === $promoCode->workspace_id;
     }
@@ -50,7 +50,7 @@ class PromoCodePolicy
     /**
      * Determine whether the user can restore the model.
      */
-    public function restore(User $user, PromoCode $promoCode): bool
+    public function restore(User $user, MerchantPortalPromoCode $promoCode): bool
     {
         return false;
     }
@@ -58,7 +58,7 @@ class PromoCodePolicy
     /**
      * Determine whether the user can permanently delete the model.
      */
-    public function forceDelete(User $user, PromoCode $promoCode): bool
+    public function forceDelete(User $user, MerchantPortalPromoCode $promoCode): bool
     {
         return false;
     }

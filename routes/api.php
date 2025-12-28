@@ -1,8 +1,5 @@
 <?php
 
-use App\Http\Controllers\PromoCodeController;
-use MerchantPortal\ContractConfiguration\MerchantPortalAffiliateContractController;
-use MerchantPortal\PromoCodeManagement\MerchantPortalPromoCodeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -11,8 +8,6 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::apiResource('affiliate-contracts', MerchantPortalAffiliateContractController::class);
-    Route::apiResource('promo-codes', MerchantPortalPromoCodeController::class);
 
     Route::prefix('ops')->group(function () {
         Route::get('/unattributed-orders', [\App\Http\Controllers\Ops\UnattributedOrderController::class, 'index']);

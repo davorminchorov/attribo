@@ -1,0 +1,33 @@
+<?php
+
+namespace AffiliatePortal;
+
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+
+class AffiliatePortalServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        //
+    }
+
+    public function boot(): void
+    {
+        $this->registerPolicies();
+        $this->registerRoutes();
+    }
+
+    protected function registerPolicies(): void
+    {
+        // Policies will be registered here as we migrate affiliate slices
+    }
+
+    protected function registerRoutes(): void
+    {
+        Route::middleware(['api', 'auth:sanctum'])
+            ->prefix('affiliate')
+            ->group(__DIR__ . '/routes.php');
+    }
+}
