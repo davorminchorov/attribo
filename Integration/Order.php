@@ -2,6 +2,7 @@
 
 namespace Integration;
 
+use App\Bus\RecordsEvents;
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
 use Attribution\OrderAttribution;
@@ -11,11 +12,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Integration\Events\OrderMarkedForReview;
+use Integration\Events\OrderRefunded;
 
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
-    use BelongsToWorkspace, HasFactory;
+    use BelongsToWorkspace, HasFactory, RecordsEvents;
 
     protected static function newFactory()
     {
@@ -95,11 +98,19 @@ class Order extends Model
      *
      * This is typically used when there are discrepancies or issues that require
      * merchant intervention (e.g., totals mismatch, missing contract).
+     *
+     * @param  string  $reason  The reason this order needs review (e.g., 'no_contract', 'zero_total')
      */
-    public function markAsNeedsReview(): void
+    public function markAsNeedsReview(string $reason = 'unknown'): void
     {
         $this->needs_review = true;
         $this->save();
+
+        $this->recordEvent(new OrderMarkedForReview(
+            orderId: $this->id,
+            reason: $reason,
+            occurredAt: new \DateTimeImmutable()
+        ));
     }
 
     /**
@@ -120,5 +131,12 @@ class Order extends Model
             : OrderStatus::PartiallyRefunded->value;
 
         $this->save();
+
+        $this->recordEvent(new OrderRefunded(
+            orderId: $this->id,
+            refundAmount: $refundAmount,
+            newStatus: $this->status,
+            occurredAt: new \DateTimeImmutable()
+        ));
     }
 }

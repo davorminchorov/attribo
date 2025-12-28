@@ -2,19 +2,14 @@
 
 namespace Integration\OrderIngestion;
 
-use App\Bus\CommandBus;
-use Attribution\AttributeOrderCommand;
-use Commission\RecordCommissionCommand;
 use Illuminate\Support\Facades\DB;
+use Integration\Events\OrderIngested;
+use Integration\Money;
 use Integration\Order;
 use Integration\OrderTotals;
 
 class IngestOrderHandler
 {
-    public function __construct(
-        private readonly CommandBus $commandBus
-    ) {}
-
     public function handle(IngestOrderCommand $command): IngestOrderResult
     {
         return DB::transaction(function () use ($command): IngestOrderResult {
@@ -62,17 +57,15 @@ class IngestOrderHandler
 
             $order->refresh();
 
-            // Attempt attribution if unattributed
+            // Dispatch event if order can be attributed
             if ($order->canBeAttributed()) {
-                $attributeResult = $this->commandBus->dispatch(
-                    new AttributeOrderCommand($order->id)
-                );
-
-                if ($attributeResult->wasAttributed && $attributeResult->attribution) {
-                    $this->commandBus->dispatch(
-                        new RecordCommissionCommand($order->id, $attributeResult->attribution->id)
-                    );
-                }
+                event(new OrderIngested(
+                    orderId: $order->id,
+                    externalId: $order->external_id,
+                    promoCode: $order->promo_code_text,
+                    total: Money::fromDenars($order->total_denars),
+                    occurredAt: new \DateTimeImmutable()
+                ));
             }
 
             return new IngestOrderResult(

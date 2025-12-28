@@ -2,6 +2,7 @@
 
 namespace Attribution;
 
+use Attribution\Events\OrderAttributed;
 use Illuminate\Support\Facades\DB;
 use Integration\AttributionStatus;
 use Integration\Order;
@@ -47,6 +48,15 @@ class AttributeOrderHandler
             // Update order status
             $order->attribution_status = AttributionStatus::Attributed->value;
             $order->save();
+
+            // Dispatch domain event
+            event(new OrderAttributed(
+                orderId: $order->id,
+                attributionId: $attribution->id,
+                affiliateId: $attribution->affiliate_id,
+                attributionMethod: AttributionMethod::PromoCode->value,
+                occurredAt: new \DateTimeImmutable()
+            ));
 
             return new AttributeOrderResult(
                 attribution: $attribution,

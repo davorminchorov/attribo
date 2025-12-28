@@ -3,6 +3,7 @@
 namespace Commission;
 
 use Attribution\OrderAttribution;
+use Commission\Events\CommissionRecorded;
 use Illuminate\Support\Facades\DB;
 use Integration\Order;
 use MerchantPortal\ContractConfiguration\AffiliateContract;
@@ -39,7 +40,7 @@ class RecordCommissionHandler
                 ->first();
 
             if (! $contract) {
-                $order->markAsNeedsReview();
+                $order->markAsNeedsReview('no_contract');
 
                 return new RecordCommissionResult(
                     commission: null,
@@ -69,6 +70,15 @@ class RecordCommissionHandler
                     'ends_at' => $contract->ends_at?->toIso8601String(),
                 ],
             ]);
+
+            // Dispatch domain event
+            event(new CommissionRecorded(
+                orderId: $order->id,
+                commissionId: $commission->id,
+                affiliateId: $commission->affiliate_id,
+                amountDenars: $commission->amount_denars,
+                occurredAt: new \DateTimeImmutable()
+            ));
 
             return new RecordCommissionResult(
                 commission: $commission,

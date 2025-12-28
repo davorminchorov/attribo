@@ -2,17 +2,14 @@
 
 namespace Integration\RefundProcessing;
 
-use App\Bus\CommandBus;
+use App\Bus\DispatchesDomainEvents;
 use Commission\CommissionEntry;
-use Commission\RecordRefundAdjustmentCommand;
 use Illuminate\Support\Facades\DB;
 use Integration\Order;
 
 class ProcessRefundHandler
 {
-    public function __construct(
-        private readonly CommandBus $commandBus
-    ) {}
+    use DispatchesDomainEvents;
 
     public function handle(ProcessRefundCommand $command): ProcessRefundResult
     {
@@ -39,14 +36,8 @@ class ProcessRefundHandler
             // Update order status using aggregate method
             $order->refund($command->refundAmount);
 
-            // Record commission adjustment
-            $this->commandBus->dispatch(
-                new RecordRefundAdjustmentCommand(
-                    $order->id,
-                    $command->refundAmount->toDenars(),
-                    $command->eventId
-                )
-            );
+            // Dispatch domain events collected by the aggregate
+            $this->dispatchEventsFor($order);
 
             return new ProcessRefundResult(
                 order: $order,
