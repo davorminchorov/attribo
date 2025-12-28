@@ -2,11 +2,12 @@
 
 namespace MerchantPortal\PromoCodeManagement;
 
+use App\Models\Workspace;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use MerchantPortal\Affiliate;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<PromoCode>
+ * @extends Factory<PromoCode>
  */
 class PromoCodeFactory extends Factory
 {
@@ -20,7 +21,7 @@ class PromoCodeFactory extends Factory
     public function definition(): array
     {
         return [
-            'workspace_id' => \App\Models\Workspace::factory(),
+            'workspace_id' => Workspace::factory(),
             'affiliate_id' => Affiliate::factory(),
             'code' => strtoupper(fake()->unique()->bothify('??-####')),
             'status' => 'active',

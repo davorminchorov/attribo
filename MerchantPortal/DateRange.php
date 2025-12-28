@@ -2,6 +2,7 @@
 
 namespace MerchantPortal;
 
+use InvalidArgumentException;
 use Carbon\Carbon;
 
 readonly class DateRange
@@ -11,7 +12,7 @@ readonly class DateRange
         public ?Carbon $endsAt = null
     ) {
         if ($endsAt && $startsAt->isAfter($endsAt)) {
-            throw new \InvalidArgumentException('Start date must be before end date');
+            throw new InvalidArgumentException('Start date must be before end date');
         }
     }
 
@@ -21,7 +22,7 @@ readonly class DateRange
             return false;
         }
 
-        if (!$this->endsAt instanceof \Carbon\Carbon) {
+        if (!$this->endsAt instanceof Carbon) {
             return true;
         }
 

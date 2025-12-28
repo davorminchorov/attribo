@@ -2,6 +2,7 @@
 
 namespace Integration;
 
+use MerchantPortal\PromoCodeManagement\PromoCodeFactory;
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
 use Attribution\OrderAttribution;
@@ -48,6 +49,6 @@ class PromoCode extends Model
 
     protected static function newFactory()
     {
-        return \MerchantPortal\PromoCodeManagement\PromoCodeFactory::new();
+        return PromoCodeFactory::new();
     }
 }

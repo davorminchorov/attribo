@@ -10,7 +10,7 @@ class AttributeOrderHandler
 {
     public function handle(AttributeOrderCommand $command): AttributeOrderResult
     {
-        return DB::transaction(function () use ($command): \Attribution\AttributeOrderResult {
+        return DB::transaction(function () use ($command): AttributeOrderResult {
             $order = Order::withoutGlobalScopes()->findOrFail($command->orderId);
 
             // Check if order can be attributed

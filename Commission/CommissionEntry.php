@@ -2,6 +2,7 @@
 
 namespace Commission;
 
+use Database\Factories\CommissionEntryFactory;
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,12 +11,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CommissionEntry extends Model
 {
-    /** @use HasFactory<\Database\Factories\CommissionEntryFactory> */
+    /** @use HasFactory<CommissionEntryFactory> */
     use BelongsToWorkspace, HasFactory;
 
     protected static function newFactory()
     {
-        return \Database\Factories\CommissionEntryFactory::new();
+        return CommissionEntryFactory::new();
     }
 
     protected $fillable = [

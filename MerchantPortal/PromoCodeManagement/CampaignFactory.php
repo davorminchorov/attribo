@@ -6,7 +6,7 @@ use App\Models\Workspace;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<Campaign>
+ * @extends Factory<Campaign>
  */
 class CampaignFactory extends Factory
 {

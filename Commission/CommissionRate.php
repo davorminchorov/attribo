@@ -2,6 +2,8 @@
 
 namespace Commission;
 
+use InvalidArgumentException;
+
 readonly class CommissionRate
 {
     private function __construct(
@@ -10,11 +12,11 @@ readonly class CommissionRate
         private ?int $fixedDenars
     ) {
         if ($type === CommissionType::PercentNet && ($percentage === null || $percentage < 0 || $percentage > 100)) {
-            throw new \InvalidArgumentException('Invalid percentage');
+            throw new InvalidArgumentException('Invalid percentage');
         }
 
         if ($type === CommissionType::FixedPerOrder && ($fixedDenars === null || $fixedDenars < 0)) {
-            throw new \InvalidArgumentException('Invalid fixed amount');
+            throw new InvalidArgumentException('Invalid fixed amount');
         }
     }
 

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use MerchantPortal\Affiliate;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<AffiliateContract>
+ * @extends Factory<AffiliateContract>
  */
 class AffiliateContractFactory extends Factory
 {

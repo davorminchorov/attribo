@@ -18,7 +18,7 @@ class ProcessRefundHandler
 
     public function handle(ProcessRefundCommand $command): ProcessRefundResult
     {
-        return DB::transaction(function () use ($command): \Integration\RefundProcessing\ProcessRefundResult {
+        return DB::transaction(function () use ($command): ProcessRefundResult {
             // Find order
             $order = Order::withoutGlobalScopes()
                 ->where('workspace_id', $command->workspaceId)

@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Bus\CommandBus;
+use App\Bus\LaravelCommandBus;
+use App\Bus\QueryBus;
+use App\Bus\LaravelQueryBus;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,8 +15,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(\App\Bus\CommandBus::class, \App\Bus\LaravelCommandBus::class);
-        $this->app->bind(\App\Bus\QueryBus::class, \App\Bus\LaravelQueryBus::class);
+        $this->app->bind(CommandBus::class, LaravelCommandBus::class);
+        $this->app->bind(QueryBus::class, LaravelQueryBus::class);
     }
 
     /**

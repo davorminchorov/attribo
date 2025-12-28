@@ -2,6 +2,7 @@
 
 namespace MerchantPortal\ContractConfiguration;
 
+use Exception;
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -65,7 +66,7 @@ class AffiliateContract extends Model
                 return $this->config['fixed_denars'] ?? 0;
 
             default:
-                throw new \Exception("Unsupported commission type: {$this->commission_type}");
+                throw new Exception("Unsupported commission type: {$this->commission_type}");
         }
     }
 }

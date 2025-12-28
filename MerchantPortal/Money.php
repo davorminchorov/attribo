@@ -2,12 +2,14 @@
 
 namespace MerchantPortal;
 
+use InvalidArgumentException;
+
 readonly class Money
 {
     public function __construct(private int $denars)
     {
         if ($denars < 0) {
-            throw new \InvalidArgumentException('Money cannot be negative');
+            throw new InvalidArgumentException('Money cannot be negative');
         }
     }
 

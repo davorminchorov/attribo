@@ -26,7 +26,7 @@ class GetPromoCodeMetricsHandler
             ])
             ->get();
 
-        return $metrics->map(fn ($promoCode): \MerchantPortal\Reporting\PromoCodeMetrics => new PromoCodeMetrics(
+        return $metrics->map(fn ($promoCode): PromoCodeMetrics => new PromoCodeMetrics(
             id: $promoCode->id,
             code: $promoCode->code,
             affiliateName: $promoCode->affiliate->display_name,

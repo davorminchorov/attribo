@@ -17,7 +17,7 @@ class IngestOrderHandler
 
     public function handle(IngestOrderCommand $command): IngestOrderResult
     {
-        return DB::transaction(function () use ($command): \Integration\OrderIngestion\IngestOrderResult {
+        return DB::transaction(function () use ($command): IngestOrderResult {
             // Idempotency check
             $existingEvent = Order::withoutGlobalScopes()
                 ->where('workspace_id', $command->workspaceId)

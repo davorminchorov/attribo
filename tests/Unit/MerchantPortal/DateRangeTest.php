@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\MerchantPortal;
 
+use InvalidArgumentException;
 use Carbon\Carbon;
 use MerchantPortal\DateRange;
 use PHPUnit\Framework\TestCase;
@@ -31,7 +32,7 @@ class DateRangeTest extends TestCase
 
     public function test_it_throws_exception_when_start_is_after_end(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Start date must be before end date');
 
         new DateRange(

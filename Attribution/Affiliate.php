@@ -2,6 +2,7 @@
 
 namespace Attribution;
 
+use Database\Factories\AffiliateFactory;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
@@ -14,12 +15,12 @@ use MerchantPortal\ContractConfiguration\AffiliateContract;
 
 class Affiliate extends Model
 {
-    /** @use HasFactory<\Database\Factories\AffiliateFactory> */
+    /** @use HasFactory<AffiliateFactory> */
     use BelongsToWorkspace, HasFactory;
 
     protected static function newFactory()
     {
-        return \Database\Factories\AffiliateFactory::new();
+        return AffiliateFactory::new();
     }
 
     protected $fillable = [

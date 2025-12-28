@@ -2,6 +2,7 @@
 
 namespace Commission;
 
+use Database\Factories\OrderFactory;
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
 use Attribution\OrderAttribution;
@@ -13,12 +14,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
-    /** @use HasFactory<\Database\Factories\OrderFactory> */
+    /** @use HasFactory<OrderFactory> */
     use BelongsToWorkspace, HasFactory;
 
     protected static function newFactory()
     {
-        return \Database\Factories\OrderFactory::new();
+        return OrderFactory::new();
     }
 
     protected $fillable = [

@@ -2,6 +2,7 @@
 
 namespace MerchantPortal\ContractConfiguration;
 
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateAffiliateContractRequest extends FormRequest
@@ -20,7 +21,7 @@ class UpdateAffiliateContractRequest extends FormRequest
             'status' => [
                 'sometimes',
                 'string',
-                function (string $attribute, mixed $value, \Closure $fail): void {
+                function (string $attribute, mixed $value, Closure $fail): void {
                     if ($value === 'active') {
                         $exists = AffiliateContract::query()
                             ->where('affiliate_id', $this->route('affiliate_contract')->affiliate_id)

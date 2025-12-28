@@ -1,9 +1,13 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\HorizonServiceProvider;
+use Commission\ServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\HorizonServiceProvider::class,
-    Commission\ServiceProvider::class,
+    AppServiceProvider::class,
+    HorizonServiceProvider::class,
+    ServiceProvider::class,
     MerchantPortal\ServiceProvider::class,
     AffiliatePortal\ServiceProvider::class,
     Integration\ServiceProvider::class,

@@ -2,6 +2,7 @@
 
 namespace MerchantPortal\ContractConfiguration;
 
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,7 +26,7 @@ class StoreAffiliateContractRequest extends FormRequest
             'status' => [
                 'required',
                 'string',
-                function (string $attribute, mixed $value, \Closure $fail): void {
+                function (string $attribute, mixed $value, Closure $fail): void {
                     if ($value === 'active') {
                         $exists = AffiliateContract::query()
                             ->where('affiliate_id', $this->affiliate_id)

@@ -2,13 +2,15 @@
 
 namespace Attribution;
 
+use App\Models\Order;
+use Database\Factories\OrderAttributionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OrderAttribution extends Model
 {
-    /** @use HasFactory<\Database\Factories\OrderAttributionFactory> */
+    /** @use HasFactory<OrderAttributionFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -28,7 +30,7 @@ class OrderAttribution extends Model
 
     public function order(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\Order::class);
+        return $this->belongsTo(Order::class);
     }
 
     public function promoCode(): BelongsTo

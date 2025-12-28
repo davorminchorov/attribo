@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Commission;
 
+use InvalidArgumentException;
 use Commission\CommissionRate;
 use Commission\Money;
 use PHPUnit\Framework\TestCase;
@@ -48,7 +49,7 @@ class CommissionRateTest extends TestCase
 
     public function test_it_throws_exception_for_invalid_percentage(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid percentage');
 
         CommissionRate::percentage(-5.0);
@@ -56,7 +57,7 @@ class CommissionRateTest extends TestCase
 
     public function test_it_throws_exception_for_percentage_over_100(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid percentage');
 
         CommissionRate::percentage(150.0);
@@ -64,7 +65,7 @@ class CommissionRateTest extends TestCase
 
     public function test_it_throws_exception_for_negative_fixed_amount(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid fixed amount');
 
         CommissionRate::fixed(-100);

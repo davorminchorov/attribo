@@ -11,7 +11,7 @@ class RecordCommissionHandler
 {
     public function handle(RecordCommissionCommand $command): RecordCommissionResult
     {
-        return DB::transaction(function () use ($command): \Commission\RecordCommissionResult {
+        return DB::transaction(function () use ($command): RecordCommissionResult {
             $order = Order::withoutGlobalScopes()->findOrFail($command->orderId);
             $attribution = OrderAttribution::findOrFail($command->attributionId);
 
