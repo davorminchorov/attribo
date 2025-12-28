@@ -5,15 +5,22 @@ namespace Integration;
 use App\Bus\RecordsEvents;
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
+use Attribution\AttributionMethod;
+use Attribution\Events\OrderAttributed;
 use Attribution\OrderAttribution;
+use Attribution\PromoCode;
+use Commission\CommissionEntry;
+use Commission\Events\CommissionRecorded;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Integration\Events\OrderIngested;
 use Integration\Events\OrderMarkedForReview;
 use Integration\Events\OrderRefunded;
+use MerchantPortal\ContractConfiguration\AffiliateContract;
 
 class Order extends Model
 {
@@ -109,7 +116,7 @@ class Order extends Model
         $this->recordEvent(new OrderMarkedForReview(
             orderId: $this->id,
             reason: $reason,
-            occurredAt: new \DateTimeImmutable()
+            occurredAt: new \DateTimeImmutable
         ));
     }
 
@@ -136,7 +143,189 @@ class Order extends Model
             orderId: $this->id,
             refundAmount: $refundAmount,
             newStatus: $this->status,
-            occurredAt: new \DateTimeImmutable()
+            occurredAt: new \DateTimeImmutable
         ));
+    }
+
+    /**
+     * Attribute this order to an affiliate using a promo code.
+     *
+     * @param  PromoCode  $promoCode  The promo code to attribute the order with
+     * @param  AttributionMethod  $method  The attribution method used
+     * @return OrderAttribution|null The created attribution, or null if order cannot be attributed
+     */
+    public function attributeToAffiliate(PromoCode $promoCode, AttributionMethod $method): ?OrderAttribution
+    {
+        // Business rule: Can only attribute unattributed orders with promo code
+        if (! $this->canBeAttributed()) {
+            return null;
+        }
+
+        // Create attribution
+        $attribution = OrderAttribution::create([
+            'order_id' => $this->id,
+            'promo_code_id' => $promoCode->id,
+            'affiliate_id' => $promoCode->affiliate_id,
+            'attribution_method' => $method->value,
+            'attributed_at' => now(),
+        ]);
+
+        // Update order state
+        $this->attribution_status = AttributionStatus::Attributed->value;
+        $this->save();
+
+        // Record event
+        $this->recordEvent(new OrderAttributed(
+            orderId: $this->id,
+            attributionId: $attribution->id,
+            affiliateId: $attribution->affiliate_id,
+            attributionMethod: $method->value,
+            occurredAt: new \DateTimeImmutable
+        ));
+
+        return $attribution;
+    }
+
+    /**
+     * Manually attribute (or re-attribute) this order to an affiliate.
+     *
+     * @param  int  $affiliateId  The affiliate to attribute the order to
+     * @param  int|null  $promoCodeId  The promo code ID to associate (optional)
+     * @param  AttributionMethod  $method  The attribution method used
+     * @return OrderAttribution The created attribution
+     */
+    public function manuallyAttributeToAffiliate(
+        int $affiliateId,
+        ?int $promoCodeId,
+        AttributionMethod $method
+    ): OrderAttribution {
+        // Remove existing attribution if any
+        $this->attribution()->delete();
+
+        // Create new attribution
+        $attribution = OrderAttribution::create([
+            'order_id' => $this->id,
+            'promo_code_id' => $promoCodeId,
+            'affiliate_id' => $affiliateId,
+            'attribution_method' => $method->value,
+            'attributed_at' => now(),
+        ]);
+
+        // Update order state
+        $this->attribution_status = AttributionStatus::Attributed->value;
+        $this->save();
+
+        // Record event
+        $this->recordEvent(new OrderAttributed(
+            orderId: $this->id,
+            attributionId: $attribution->id,
+            affiliateId: $attribution->affiliate_id,
+            attributionMethod: $method->value,
+            occurredAt: new \DateTimeImmutable
+        ));
+
+        return $attribution;
+    }
+
+    /**
+     * Ingest order data from external system.
+     *
+     * This is used for both creating new orders and updating existing ones.
+     * Records OrderIngested event if order can be attributed.
+     *
+     * @param  OrderTotals  $totals  The order totals (subtotal, discount, tax, shipping, total)
+     * @param  string  $externalEventId  The external event ID for idempotency
+     * @param  OrderStatus  $status  The order status
+     * @param  string|null  $promoCode  The promo code text (if any)
+     */
+    public function ingest(
+        OrderTotals $totals,
+        string $externalEventId,
+        OrderStatus $status,
+        ?string $promoCode
+    ): void {
+        // Update order data
+        $this->external_event_id = $externalEventId;
+        $this->status = $status->value;
+        $this->promo_code_text = $promoCode;
+        $this->subtotal_denars = $totals->subtotal->toDenars();
+        $this->discount_denars = $totals->discount->toDenars();
+        $this->tax_denars = $totals->tax->toDenars();
+        $this->shipping_denars = $totals->shipping->toDenars();
+        $this->total_denars = $totals->total->toDenars();
+        $this->needs_review = $totals->needsReview();
+
+        // Set default attribution status for new orders
+        if ($this->attribution_status === null) {
+            $this->attribution_status = AttributionStatus::Unattributed->value;
+        }
+
+        $this->save();
+
+        // Record event only if order can be attributed
+        if ($this->canBeAttributed()) {
+            $this->recordEvent(new OrderIngested(
+                orderId: $this->id,
+                externalId: $this->external_id,
+                promoCode: $this->promo_code_text,
+                total: Money::fromDenars($this->total_denars),
+                occurredAt: new \DateTimeImmutable
+            ));
+        }
+    }
+
+    /**
+     * Record commission for this order using the given contract.
+     *
+     * @param  AffiliateContract  $contract  The affiliate contract to use for calculating commission
+     * @param  OrderAttribution  $attribution  The attribution record
+     * @param  string  $externalEventId  The external event ID for idempotency
+     * @return CommissionEntry|null Commission entry, or null if order needs review
+     */
+    public function recordCommission(
+        AffiliateContract $contract,
+        OrderAttribution $attribution,
+        string $externalEventId
+    ): ?CommissionEntry {
+        // Validate contract is active for this order's date
+        if (! $contract->isActiveAt($this->occurred_at)) {
+            $this->markAsNeedsReview('no_contract');
+
+            return null;
+        }
+
+        // Calculate commission using contract
+        $commission = $contract->calculateCommission($this->getTotals());
+        $amountDenars = $commission->toDenars();
+
+        // Create commission entry
+        $commissionEntry = CommissionEntry::create([
+            'workspace_id' => $this->workspace_id,
+            'affiliate_id' => $attribution->affiliate_id,
+            'order_id' => $this->id,
+            'external_event_id' => $externalEventId,
+            'type' => 'earning',
+            'reason' => 'order_paid',
+            'amount_denars' => $amountDenars,
+            'occurred_at' => $this->occurred_at,
+            'rule_snapshot' => [
+                'contract_id' => $contract->id,
+                'commission_type' => $contract->commission_type,
+                'config' => $contract->config,
+                'starts_at' => $contract->starts_at?->toIso8601String(),
+                'ends_at' => $contract->ends_at?->toIso8601String(),
+            ],
+        ]);
+
+        // Record event
+        $this->recordEvent(new CommissionRecorded(
+            orderId: $this->id,
+            commissionId: $commissionEntry->id,
+            affiliateId: $commissionEntry->affiliate_id,
+            amountDenars: $commissionEntry->amount_denars,
+            occurredAt: new \DateTimeImmutable
+        ));
+
+        return $commissionEntry;
     }
 }

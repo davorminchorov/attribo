@@ -2,27 +2,29 @@
 
 namespace Attribution;
 
-use Attribution\Events\OrderAttributed;
+use App\Bus\DispatchesDomainEvents;
 use Illuminate\Support\Facades\DB;
-use Integration\AttributionStatus;
 use Integration\Order;
 
 class AttributeOrderHandler
 {
+    use DispatchesDomainEvents;
+
     public function handle(AttributeOrderCommand $command): AttributeOrderResult
     {
         return DB::transaction(function () use ($command): AttributeOrderResult {
+            // 1. Load aggregate
             $order = Order::withoutGlobalScopes()->findOrFail($command->orderId);
 
-            // Check if order can be attributed
-            if ($order->attribution_status !== AttributionStatus::Unattributed->value || ! $order->promo_code_text) {
+            // 2. Early return if cannot be attributed
+            if (! $order->canBeAttributed()) {
                 return new AttributeOrderResult(
                     attribution: null,
                     wasAttributed: false
                 );
             }
 
-            // Find active promo code
+            // 3. Load promo code (handler responsibility - infrastructure)
             $promoCode = PromoCode::withoutGlobalScopes()
                 ->where('workspace_id', $order->workspace_id)
                 ->where('code', $order->promo_code_text)
@@ -36,31 +38,18 @@ class AttributeOrderHandler
                 );
             }
 
-            // Create attribution
-            $attribution = OrderAttribution::create([
-                'order_id' => $order->id,
-                'promo_code_id' => $promoCode->id,
-                'affiliate_id' => $promoCode->affiliate_id,
-                'attribution_method' => AttributionMethod::PromoCode->value,
-                'attributed_at' => now(),
-            ]);
+            // 4. Execute business logic (aggregate responsibility)
+            $attribution = $order->attributeToAffiliate(
+                $promoCode,
+                AttributionMethod::PromoCode
+            );
 
-            // Update order status
-            $order->attribution_status = AttributionStatus::Attributed->value;
-            $order->save();
-
-            // Dispatch domain event
-            event(new OrderAttributed(
-                orderId: $order->id,
-                attributionId: $attribution->id,
-                affiliateId: $attribution->affiliate_id,
-                attributionMethod: AttributionMethod::PromoCode->value,
-                occurredAt: new \DateTimeImmutable()
-            ));
+            // 5. Dispatch events
+            $this->dispatchEventsFor($order);
 
             return new AttributeOrderResult(
                 attribution: $attribution,
-                wasAttributed: true
+                wasAttributed: $attribution !== null
             );
         });
     }

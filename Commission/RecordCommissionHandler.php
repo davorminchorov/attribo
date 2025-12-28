@@ -2,21 +2,22 @@
 
 namespace Commission;
 
+use App\Bus\DispatchesDomainEvents;
 use Attribution\OrderAttribution;
-use Commission\Events\CommissionRecorded;
 use Illuminate\Support\Facades\DB;
 use Integration\Order;
 use MerchantPortal\ContractConfiguration\AffiliateContract;
 
 class RecordCommissionHandler
 {
+    use DispatchesDomainEvents;
+
     public function handle(RecordCommissionCommand $command): RecordCommissionResult
     {
         return DB::transaction(function () use ($command): RecordCommissionResult {
+            // 1. Idempotency check (handler responsibility - infrastructure)
             $order = Order::withoutGlobalScopes()->findOrFail($command->orderId);
-            $attribution = OrderAttribution::findOrFail($command->attributionId);
 
-            // Idempotency check - return existing commission if already recorded
             $existingCommission = CommissionEntry::where('order_id', $order->id)
                 ->where('type', 'earning')
                 ->first();
@@ -28,7 +29,9 @@ class RecordCommissionHandler
                 );
             }
 
-            // Find active contract for the order's date
+            // 2. Load required aggregates (handler responsibility - infrastructure)
+            $attribution = OrderAttribution::findOrFail($command->attributionId);
+
             $contract = AffiliateContract::withoutGlobalScopes()
                 ->where('affiliate_id', $attribution->affiliate_id)
                 ->where('status', 'active')
@@ -40,7 +43,9 @@ class RecordCommissionHandler
                 ->first();
 
             if (! $contract) {
+                // No contract - order will mark itself for review
                 $order->markAsNeedsReview('no_contract');
+                $this->dispatchEventsFor($order);
 
                 return new RecordCommissionResult(
                     commission: null,
@@ -48,41 +53,22 @@ class RecordCommissionHandler
                 );
             }
 
-            // Calculate commission using the contract's aggregate method
-            $commission = $contract->calculateCommission($order->getTotals());
-            $amountDenars = $commission->toDenars();
+            // 3. Execute business logic (aggregate responsibility)
+            $externalEventId = $order->external_event_id
+                ?? "manual:resolve:{$order->id}:".now()->timestamp;
 
-            // Create commission entry
-            $commission = CommissionEntry::create([
-                'workspace_id' => $order->workspace_id,
-                'affiliate_id' => $attribution->affiliate_id,
-                'order_id' => $order->id,
-                'external_event_id' => $order->external_event_id ?? "manual:resolve:{$order->id}:".now()->timestamp,
-                'type' => 'earning',
-                'reason' => 'order_paid',
-                'amount_denars' => $amountDenars,
-                'occurred_at' => $order->occurred_at,
-                'rule_snapshot' => [
-                    'contract_id' => $contract->id,
-                    'commission_type' => $contract->commission_type,
-                    'config' => $contract->config,
-                    'starts_at' => $contract->starts_at?->toIso8601String(),
-                    'ends_at' => $contract->ends_at?->toIso8601String(),
-                ],
-            ]);
+            $commission = $order->recordCommission(
+                contract: $contract,
+                attribution: $attribution,
+                externalEventId: $externalEventId
+            );
 
-            // Dispatch domain event
-            event(new CommissionRecorded(
-                orderId: $order->id,
-                commissionId: $commission->id,
-                affiliateId: $commission->affiliate_id,
-                amountDenars: $commission->amount_denars,
-                occurredAt: new \DateTimeImmutable()
-            ));
+            // 4. Dispatch events
+            $this->dispatchEventsFor($order);
 
             return new RecordCommissionResult(
                 commission: $commission,
-                wasRecorded: true
+                wasRecorded: $commission !== null
             );
         });
     }

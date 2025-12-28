@@ -2,17 +2,20 @@
 
 namespace Commission;
 
+use App\Bus\RecordsEvents;
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
 use Database\Factories\CommissionEntryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Integration\Order;
+use MerchantPortal\Affiliate;
 
 class CommissionEntry extends Model
 {
     /** @use HasFactory<CommissionEntryFactory> */
-    use BelongsToWorkspace, HasFactory;
+    use BelongsToWorkspace, HasFactory, RecordsEvents;
 
     protected static function newFactory()
     {
@@ -52,5 +55,56 @@ class CommissionEntry extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    /**
+     * Create a refund adjustment based on this earning entry.
+     *
+     * @param  int  $refundedDenars  The amount refunded in denars
+     * @param  int  $orderTotalDenars  The original order total in denars
+     * @param  string  $externalEventId  The external event ID for idempotency
+     * @return self The created adjustment entry
+     *
+     * @throws \DomainException If this is not an earning entry
+     */
+    public function createRefundAdjustment(
+        int $refundedDenars,
+        int $orderTotalDenars,
+        string $externalEventId
+    ): self {
+        // Business rule: Can only adjust earning entries
+        if ($this->type !== 'earning') {
+            throw new \DomainException('Can only create adjustments from earning entries');
+        }
+
+        // Calculate refund ratio
+        $ratio = $orderTotalDenars > 0
+            ? min(max($refundedDenars / $orderTotalDenars, 0), 1)
+            : 0;
+
+        // Calculate adjustment amount (negative)
+        $adjustmentAmount = -(int) round($this->amount_denars * $ratio);
+
+        // Create adjustment entry
+        $adjustment = self::create([
+            'workspace_id' => $this->workspace_id,
+            'affiliate_id' => $this->affiliate_id,
+            'order_id' => $this->order_id,
+            'external_event_id' => $externalEventId,
+            'type' => 'adjustment',
+            'reason' => 'refund',
+            'amount_denars' => $adjustmentAmount,
+            'occurred_at' => now(),
+            'rule_snapshot' => array_merge($this->rule_snapshot ?? [], [
+                'refunded_denars' => $refundedDenars,
+                'refund_ratio' => $ratio,
+                'original_earning_id' => $this->id,
+            ]),
+        ]);
+
+        // Note: We could record a CommissionAdjusted event here if needed in the future
+        // $this->recordEvent(new CommissionAdjusted(...));
+
+        return $adjustment;
     }
 }

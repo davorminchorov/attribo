@@ -2,42 +2,29 @@
 
 namespace Attribution;
 
-use Attribution\Events\OrderAttributed;
+use App\Bus\DispatchesDomainEvents;
 use Illuminate\Support\Facades\DB;
-use Integration\AttributionStatus;
 use Integration\Order;
 
 class ManuallyAttributeOrderHandler
 {
+    use DispatchesDomainEvents;
+
     public function handle(ManuallyAttributeOrderCommand $command): ManuallyAttributeOrderResult
     {
         return DB::transaction(function () use ($command): ManuallyAttributeOrderResult {
+            // 1. Load aggregate
             $order = Order::withoutGlobalScopes()->findOrFail($command->orderId);
 
-            // Remove existing attribution if any
-            $order->attribution()->delete();
+            // 2. Execute business logic (aggregate responsibility)
+            $attribution = $order->manuallyAttributeToAffiliate(
+                affiliateId: $command->affiliateId,
+                promoCodeId: $command->promoCodeId,
+                method: AttributionMethod::Manual
+            );
 
-            // Create new manual attribution
-            $attribution = OrderAttribution::create([
-                'order_id' => $command->orderId,
-                'promo_code_id' => $command->promoCodeId,
-                'affiliate_id' => $command->affiliateId,
-                'attribution_method' => AttributionMethod::Manual->value,
-                'attributed_at' => now(),
-            ]);
-
-            // Update order status
-            $order->attribution_status = AttributionStatus::Attributed->value;
-            $order->save();
-
-            // Dispatch domain event
-            event(new OrderAttributed(
-                orderId: $order->id,
-                attributionId: $attribution->id,
-                affiliateId: $attribution->affiliate_id,
-                attributionMethod: AttributionMethod::Manual->value,
-                occurredAt: new \DateTimeImmutable()
-            ));
+            // 3. Dispatch events
+            $this->dispatchEventsFor($order);
 
             return new ManuallyAttributeOrderResult(
                 attribution: $attribution
