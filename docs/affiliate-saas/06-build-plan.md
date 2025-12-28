@@ -5,14 +5,14 @@
 - Users + roles (merchant_owner / merchant_staff / affiliate) ✓
 - Affiliates (workspace-scoped profiles) ✓
 
-## Milestone 2 — Contracts + promo codes *
-- Affiliate contracts CRUD *
-- Promo codes CRUD
+## Milestone 2 — Contracts + promo codes ✓
+- Affiliate contracts CRUD ✓
+- Promo codes CRUD ✓
 - Enforce `(workspace_id, code)` uniqueness ✓
 - “One active contract per affiliate” constraint + validation ✓
 
-## Milestone 3 — Integrations API
-- Workspace secret API keys (create/rotate/revoke)
+## Milestone 3 — Integrations API *
+- Workspace secret API keys (create/rotate/revoke) *
 - Endpoints:
   - POST /api/integrations/orders
   - POST /api/integrations/orders/{external_id}/refunds

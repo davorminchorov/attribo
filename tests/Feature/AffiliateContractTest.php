@@ -7,7 +7,6 @@ use App\Models\AffiliateContract;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class AffiliateContractTest extends TestCase
@@ -42,5 +41,83 @@ class AffiliateContractTest extends TestCase
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['status']);
+    }
+
+    public function test_can_list_affiliate_contracts_for_workspace(): void
+    {
+        $workspace = Workspace::factory()->create();
+        $user = User::factory()->create(['workspace_id' => $workspace->id]);
+        $otherWorkspace = Workspace::factory()->create();
+
+        AffiliateContract::factory()->count(3)->create(['workspace_id' => $workspace->id, 'affiliate_id' => Affiliate::factory()->create(['workspace_id' => $workspace->id])->id]);
+        AffiliateContract::factory()->create(['workspace_id' => $otherWorkspace->id, 'affiliate_id' => Affiliate::factory()->create(['workspace_id' => $otherWorkspace->id])->id]);
+
+        $response = $this->actingAs($user)
+            ->getJson(route('affiliate-contracts.index'));
+
+        $response->assertStatus(200);
+        $response->assertJsonCount(3);
+    }
+
+    public function test_can_update_affiliate_contract(): void
+    {
+        $workspace = Workspace::factory()->create();
+        $user = User::factory()->create(['workspace_id' => $workspace->id]);
+        $contract = AffiliateContract::factory()->create([
+            'workspace_id' => $workspace->id,
+            'affiliate_id' => Affiliate::factory()->create(['workspace_id' => $workspace->id])->id,
+            'status' => 'inactive',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->putJson(route('affiliate-contracts.update', $contract), [
+                'status' => 'active',
+            ]);
+
+        $response->assertStatus(200);
+        $this->assertEquals('active', $contract->fresh()->status);
+    }
+
+    public function test_cannot_update_contract_to_active_if_another_is_active(): void
+    {
+        $workspace = Workspace::factory()->create();
+        $user = User::factory()->create(['workspace_id' => $workspace->id]);
+        $affiliate = Affiliate::factory()->create(['workspace_id' => $workspace->id]);
+
+        AffiliateContract::factory()->create([
+            'workspace_id' => $workspace->id,
+            'affiliate_id' => $affiliate->id,
+            'status' => 'active',
+        ]);
+
+        $contract = AffiliateContract::factory()->create([
+            'workspace_id' => $workspace->id,
+            'affiliate_id' => $affiliate->id,
+            'status' => 'inactive',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->putJson(route('affiliate-contracts.update', $contract), [
+                'status' => 'active',
+            ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['status']);
+    }
+
+    public function test_can_delete_affiliate_contract(): void
+    {
+        $workspace = Workspace::factory()->create();
+        $user = User::factory()->create(['workspace_id' => $workspace->id]);
+        $contract = AffiliateContract::factory()->create([
+            'workspace_id' => $workspace->id,
+            'affiliate_id' => Affiliate::factory()->create(['workspace_id' => $workspace->id])->id,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->deleteJson(route('affiliate-contracts.destroy', $contract));
+
+        $response->assertStatus(204);
+        $this->assertDatabaseMissing('affiliate_contracts', ['id' => $contract->id]);
     }
 }

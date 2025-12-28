@@ -17,7 +17,8 @@ class PromoCodeFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'code' => strtoupper(fake()->unique()->bothify('??-####')),
+            'status' => 'active',
         ];
     }
 }

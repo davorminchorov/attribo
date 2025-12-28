@@ -17,7 +17,7 @@ This application is a Laravel application and its main Laravel ecosystems packag
 - laravel/scout (SCOUT) - v10
 - laravel/mcp (MCP) - v0
 - laravel/pint (PINT) - v1
-- laravel/sail (SAIL) - v1
+- serversideup/spin (Docker) - v1
 - phpunit/phpunit (PHPUNIT) - v11
 - laravel-echo (ECHO) - v2
 - tailwindcss (TAILWINDCSS) - v4

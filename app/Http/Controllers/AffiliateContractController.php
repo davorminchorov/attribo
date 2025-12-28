@@ -3,18 +3,28 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreAffiliateContractRequest;
+use App\Http\Requests\UpdateAffiliateContractRequest;
 use App\Models\AffiliateContract;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class AffiliateContractController extends Controller
 {
+    use AuthorizesRequests;
+
     /**
      * Display a listing of the resource.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return response()->json(AffiliateContract::all());
+        $this->authorize('viewAny', AffiliateContract::class);
+
+        $contracts = AffiliateContract::query()
+            ->where('workspace_id', $request->user()->workspace_id)
+            ->get();
+
+        return response()->json($contracts);
     }
 
     /**
@@ -22,6 +32,8 @@ class AffiliateContractController extends Controller
      */
     public function store(StoreAffiliateContractRequest $request): JsonResponse
     {
+        $this->authorize('create', AffiliateContract::class);
+
         $contract = AffiliateContract::create($request->validated() + [
             'workspace_id' => $request->user()->workspace_id,
         ]);
@@ -34,15 +46,19 @@ class AffiliateContractController extends Controller
      */
     public function show(AffiliateContract $affiliateContract): JsonResponse
     {
+        $this->authorize('view', $affiliateContract);
+
         return response()->json($affiliateContract);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, AffiliateContract $affiliateContract): JsonResponse
+    public function update(UpdateAffiliateContractRequest $request, AffiliateContract $affiliateContract): JsonResponse
     {
-        $affiliateContract->update($request->all());
+        $this->authorize('update', $affiliateContract);
+
+        $affiliateContract->update($request->validated());
 
         return response()->json($affiliateContract);
     }
@@ -52,6 +68,8 @@ class AffiliateContractController extends Controller
      */
     public function destroy(AffiliateContract $affiliateContract): JsonResponse
     {
+        $this->authorize('delete', $affiliateContract);
+
         $affiliateContract->delete();
 
         return response()->json(null, 204);
