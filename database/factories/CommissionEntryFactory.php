@@ -17,7 +17,15 @@ class CommissionEntryFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'workspace_id' => \App\Models\Workspace::factory(),
+            'affiliate_id' => \App\Models\Affiliate::factory(),
+            'order_id' => \App\Models\Order::factory(),
+            'external_event_id' => fake()->unique()->uuid(),
+            'type' => 'earning',
+            'reason' => 'order_paid',
+            'amount_denars' => 1000,
+            'occurred_at' => now(),
+            'rule_snapshot' => ['config' => ['percent' => 10]],
         ];
     }
 }

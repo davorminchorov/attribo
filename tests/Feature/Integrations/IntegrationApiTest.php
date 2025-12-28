@@ -123,6 +123,7 @@ class IntegrationApiTest extends TestCase
             'workspace_id' => $this->workspace->id,
             'external_id' => 'order_ref',
             'status' => 'paid',
+            'total_denars' => 500,
         ]);
 
         $payload = [

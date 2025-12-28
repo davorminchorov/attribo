@@ -17,9 +17,11 @@ class AffiliateContractFactory extends Factory
     public function definition(): array
     {
         return [
+            'workspace_id' => \App\Models\Workspace::factory(),
+            'affiliate_id' => \App\Models\Affiliate::factory(),
             'status' => 'active',
             'commission_type' => 'percent_net',
-            'config' => ['rate' => 10],
+            'config' => ['percent' => 10],
             'starts_at' => now(),
         ];
     }

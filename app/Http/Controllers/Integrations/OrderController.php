@@ -8,12 +8,14 @@ use App\Http\Requests\Integrations\StoreOrderRequest;
 use App\Models\CommissionEntry;
 use App\Models\Order;
 use App\Models\Workspace;
+use App\Services\AttributionService;
+use App\Services\CommissionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
-    public function store(StoreOrderRequest $request): JsonResponse
+    public function store(StoreOrderRequest $request, AttributionService $attributionService, CommissionService $commissionService): JsonResponse
     {
         /** @var Workspace $workspace */
         $workspace = $request->attributes->get('workspace');
@@ -21,7 +23,8 @@ class OrderController extends Controller
         $validated = $request->validated();
 
         // Idempotency check via event_id
-        $existingEvent = Order::where('workspace_id', $workspace->id)
+        $existingEvent = Order::withoutGlobalScopes()
+            ->where('workspace_id', $workspace->id)
             ->where('external_event_id', $validated['event_id'])
             ->first();
 
@@ -33,7 +36,7 @@ class OrderController extends Controller
         $calculatedTotal = $validated['subtotal'] - $validated['discount'] + $validated['tax'] + $validated['shipping'];
         $needsReview = $calculatedTotal !== $validated['total'];
 
-        $order = Order::updateOrCreate(
+        $order = Order::withoutGlobalScopes()->updateOrCreate(
             [
                 'workspace_id' => $workspace->id,
                 'external_id' => $validated['external_id'],
@@ -52,9 +55,15 @@ class OrderController extends Controller
             ]
         );
 
-        // Perform initial attribution attempt (placeholder for Milestone 4)
+        $order->refresh();
+
+        // Perform initial attribution attempt
         if ($order->attribution_status === 'unattributed' && $order->promo_code_text) {
-            // Milestone 4: Add attribution logic here
+            $attribution = $attributionService->attributeOrder($order);
+
+            if ($attribution) {
+                $commissionService->recordCommissionForOrder($order, $attribution);
+            }
         }
 
         return response()->json([
@@ -64,19 +73,21 @@ class OrderController extends Controller
         ], 201);
     }
 
-    public function refund(RefundOrderRequest $request, string $external_id): JsonResponse
+    public function refund(RefundOrderRequest $request, string $external_id, CommissionService $commissionService): JsonResponse
     {
         /** @var Workspace $workspace */
         $workspace = $request->attributes->get('workspace');
 
         $validated = $request->validated();
 
-        $order = Order::where('workspace_id', $workspace->id)
+        $order = Order::withoutGlobalScopes()
+            ->where('workspace_id', $workspace->id)
             ->where('external_id', $external_id)
             ->firstOrFail();
 
         // Idempotency check
-        $existingEvent = CommissionEntry::where('workspace_id', $workspace->id)
+        $existingEvent = CommissionEntry::withoutGlobalScopes()
+            ->where('workspace_id', $workspace->id)
             ->where('external_event_id', $validated['event_id'])
             ->first();
 
@@ -84,14 +95,13 @@ class OrderController extends Controller
             return response()->json(['message' => 'Refund event already processed.'], 200);
         }
 
-        return DB::transaction(function () use ($order) {
+        return DB::transaction(function () use ($order, $validated, $commissionService) {
             $order->update([
-                'status' => 'refunded', // Simple status update for now
+                'status' => $validated['amount'] >= $order->total_denars ? 'refunded' : 'partially_refunded',
             ]);
 
-            // Milestone 4: If order is attributed, create proportional negative adjustment entries
-            // For now, we just acknowledge the refund.
-            // If we have an attribution, we would calculate the negative commission.
+            // Create proportional negative adjustment entries
+            $commissionService->recordAdjustmentForRefund($order, $validated['amount'], $validated['event_id']);
 
             return response()->json([
                 'message' => 'Refund processed successfully.',

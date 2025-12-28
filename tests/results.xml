@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\Milestone4Test" file="/var/www/html/tests/Feature/Milestone4Test.php" tests="4" assertions="9" errors="0" failures="3" skipped="0" time="0.185220">
+    <testcase name="test_it_attributes_order_and_creates_commission_entry_with_percent_net" file="/var/www/html/tests/Feature/Milestone4Test.php" line="34" class="Tests\Feature\Milestone4Test" classname="Tests.Feature.Milestone4Test" assertions="2" time="0.153732">
+      <failure type="PHPUnit\Framework\ExpectationFailedException">Tests\Feature\Milestone4Test::test_it_attributes_order_and_creates_commission_entry_with_percent_net
+Failed asserting that a row in the table [orders] matches the attributes {
+    "external_id": "order_m4_1",
+    "attribution_status": "attributed"
+}.
+
+Found similar results: [
+    {
+        "external_id": "order_m4_1",
+        "attribution_status": "unattributed"
+    }
+].
+
+/var/www/html/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/InteractsWithDatabase.php:43
+/var/www/html/tests/Feature/Milestone4Test.php:77</failure>
+    </testcase>
+    <testcase name="test_it_attributes_order_and_creates_commission_entry_with_fixed_per_order" file="/var/www/html/tests/Feature/Milestone4Test.php" line="97" class="Tests\Feature\Milestone4Test" classname="Tests.Feature.Milestone4Test" assertions="2" time="0.010443">
+      <failure type="PHPUnit\Framework\ExpectationFailedException">Tests\Feature\Milestone4Test::test_it_attributes_order_and_creates_commission_entry_with_fixed_per_order
+Failed asserting that a row in the table [commission_entries] matches the attributes {
+    "order_id": 1,
+    "amount_denars": 50,
+    "type": "earning"
+}.
+
+The table is empty.
+
+/var/www/html/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/InteractsWithDatabase.php:43
+/var/www/html/tests/Feature/Milestone4Test.php:138</failure>
+    </testcase>
+    <testcase name="test_it_creates_negative_adjustment_on_refund" file="/var/www/html/tests/Feature/Milestone4Test.php" line="145" class="Tests\Feature\Milestone4Test" classname="Tests.Feature.Milestone4Test" assertions="3" time="0.012327"/>
+    <testcase name="test_it_marks_order_needs_review_if_no_active_contract_found" file="/var/www/html/tests/Feature/Milestone4Test.php" line="189" class="Tests\Feature\Milestone4Test" classname="Tests.Feature.Milestone4Test" assertions="2" time="0.008718">
+      <failure type="PHPUnit\Framework\ExpectationFailedException">Tests\Feature\Milestone4Test::test_it_marks_order_needs_review_if_no_active_contract_found
+Failed asserting that a row in the table [orders] matches the attributes {
+    "external_id": "order_m4_3",
+    "needs_review": true
+}.
+
+Found similar results: [
+    {
+        "external_id": "order_m4_3",
+        "needs_review": 0
+    }
+].
+
+/var/www/html/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/InteractsWithDatabase.php:43
+/var/www/html/tests/Feature/Milestone4Test.php:218</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

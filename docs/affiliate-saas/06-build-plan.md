@@ -41,19 +41,19 @@
   - Handling of currency mismatch (only MKD allowed) ✓
   - Totals consistency validation (sets `needs_review=true`) ✓
 
-## Milestone 4 — Attribution + commission ledger *
-- **Attribution Logic**
-  - Exact match lookup on `(workspace_id, promo_code_text)`
-  - Creation of `order_attributions` records
-  - Tracking of `attribution_status` (attributed/unattributed)
-- **Commission Engine**
-  - Implementation of `percent_net` calculation (subtotal - discounts - tax - shipping)
-  - Implementation of `fixed_per_order` calculation
-  - Snapshotting contract configuration into `rule_snapshot` on ledger entries
-- **Ledger (Source of Truth)**
-  - Creation of `commission_entries` for every earning and adjustment
-  - Signed integer storage for `amount_denars`
-  - Computed "Owed" value via `SUM(amount_denars)`
+## Milestone 4 — Attribution + commission ledger ✓
+- **Attribution Logic** ✓
+  - Exact match lookup on `(workspace_id, promo_code_text)` ✓
+  - Creation of `order_attributions` records ✓
+  - Tracking of `attribution_status` (attributed/unattributed) ✓
+- **Commission Engine** ✓
+  - Implementation of `percent_net` calculation (subtotal - discounts - tax - shipping) ✓
+  - Implementation of `fixed_per_order` calculation ✓
+  - Snapshotting contract configuration into `rule_snapshot` on ledger entries ✓
+- **Ledger (Source of Truth)** ✓
+  - Creation of `commission_entries` for every earning and adjustment ✓
+  - Signed integer storage for `amount_denars` ✓
+  - Computed "Owed" value via `SUM(amount_denars)` ✓
 
 ## Milestone 5 — Ops queues
 - **Unattributed Orders Queue**

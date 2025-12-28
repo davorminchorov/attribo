@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\Workspace;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class AuthenticateWorkspace
@@ -28,9 +29,14 @@ class AuthenticateWorkspace
             return response()->json(['message' => 'Invalid workspace secret key.'], 401);
         }
 
-        // Set the current workspace in the request or a singleton for multi-tenancy scoping
-        // For now, we can attach it to the request
+        // Set the current workspace in the request
         $request->attributes->set('workspace', $workspace);
+
+        // We could also act as a virtual user for scoping purposes
+        // but for now let's just use it in the controller.
+        // Actually, WorkspaceScope relies on Auth::user()->workspace_id.
+        // Let's ensure the workspace is globally accessible if needed,
+        // or bypass the scope when necessary.
 
         return $next($request);
     }
