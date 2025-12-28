@@ -32,7 +32,18 @@
         "psr-4": {
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/"
+            "Database\\Seeders\\": "database/seeders/",
+            "ContractConfiguration\\": "ContractConfiguration/",
+            "PromoCodeManagement\\": "PromoCodeManagement/",
+            "UnattributedOrdersQueue\\": "UnattributedOrdersQueue/",
+            "NeedsReviewQueue\\": "NeedsReviewQueue/",
+            "Reporting\\": "Reporting/",
+            "Dashboard\\": "Dashboard/",
+            "OrdersEarnings\\": "OrdersEarnings/",
+            "MyCodes\\": "MyCodes/",
+            "OrderIngestion\\": "OrderIngestion/",
+            "RefundProcessing\\": "RefundProcessing/",
+            "PromoCodeValidation\\": "PromoCodeValidation/"
         }
     },
     "autoload-dev": {

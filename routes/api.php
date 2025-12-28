@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\AffiliateContractController;
 use App\Http\Controllers\PromoCodeController;
+use ContractConfiguration\Http\Controllers\MerchantPortalAffiliateContractController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -10,7 +10,7 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::apiResource('affiliate-contracts', AffiliateContractController::class);
+    Route::apiResource('affiliate-contracts', MerchantPortalAffiliateContractController::class);
     Route::apiResource('promo-codes', PromoCodeController::class);
 
     Route::prefix('ops')->group(function () {
