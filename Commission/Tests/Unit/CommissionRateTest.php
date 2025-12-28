@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit\Commission;
+namespace Commission\Tests\Unit;
 
 use Commission\CommissionRate;
 use Commission\Money;

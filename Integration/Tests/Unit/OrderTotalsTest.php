@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit\Integration;
+namespace Integration\Tests\Unit;
 
 use Integration\OrderTotals;
 use PHPUnit\Framework\TestCase;

@@ -7,6 +7,9 @@
     <testsuites>
         <testsuite name="Unit">
             <directory>tests/Unit</directory>
+            <directory>Commission/Tests/Unit</directory>
+            <directory>Integration/Tests/Unit</directory>
+            <directory>MerchantPortal/Tests/Unit</directory>
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>

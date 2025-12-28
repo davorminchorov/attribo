@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit\MerchantPortal;
+namespace MerchantPortal\Tests\Unit;
 
 use Carbon\Carbon;
 use InvalidArgumentException;
