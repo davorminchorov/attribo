@@ -2,10 +2,10 @@
 
 namespace Integration;
 
-use Database\Factories\OrderFactory;
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
 use Attribution\OrderAttribution;
+use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -59,5 +59,39 @@ class Order extends Model
     public function commissionEntries(): HasMany
     {
         return $this->hasMany(CommissionEntry::class);
+    }
+
+    public function getTotals(): OrderTotals
+    {
+        return OrderTotals::fromRaw(
+            $this->subtotal_denars,
+            $this->discount_denars,
+            $this->tax_denars,
+            $this->shipping_denars,
+            $this->total_denars
+        );
+    }
+
+    public function canBeAttributed(): bool
+    {
+        return $this->attribution_status === AttributionStatus::Unattributed->value
+            && $this->promo_code_text !== null;
+    }
+
+    public function markAsNeedsReview(): void
+    {
+        $this->needs_review = true;
+        $this->save();
+    }
+
+    public function refund(Money $refundAmount): void
+    {
+        $total = Money::fromDenars($this->total_denars);
+
+        $this->status = $refundAmount->isGreaterThan($total) || $refundAmount->equals($total)
+            ? OrderStatus::Refunded->value
+            : OrderStatus::PartiallyRefunded->value;
+
+        $this->save();
     }
 }

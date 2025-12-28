@@ -2,9 +2,9 @@
 
 namespace Tests\Unit\Commission;
 
-use InvalidArgumentException;
 use Commission\CommissionRate;
 use Commission\Money;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 class CommissionRateTest extends TestCase

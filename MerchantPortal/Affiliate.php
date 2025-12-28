@@ -2,12 +2,12 @@
 
 namespace MerchantPortal;
 
-use Database\Factories\AffiliateFactory;
-use Commission\CommissionEntry;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
 use Attribution\OrderAttribution;
+use Commission\CommissionEntry;
+use Database\Factories\AffiliateFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

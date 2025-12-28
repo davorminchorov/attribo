@@ -48,7 +48,23 @@
 
 ---
 
-## 🚧 Remaining Phases (6-7)
+## ✅ Phase 6: Strengthen Aggregates ✅
+
+**Goal**: Move business logic from services/controllers into domain models
+
+### Completed Work:
+- ✅ Order aggregate methods added: getTotals(), canBeAttributed(), markAsNeedsReview(), refund()
+- ✅ AffiliateContract aggregate methods added: getDateRange(), isActiveAt(), getCommissionRate(), calculateCommission()
+- ✅ RecordCommissionHandler updated to use aggregate methods
+- ✅ ProcessRefundHandler updated to use aggregate methods
+- ✅ IngestOrderHandler updated to use aggregate methods
+- ✅ RecordRefundAdjustmentHandler updated to use aggregate methods
+- ✅ All 76 tests passing
+- ✅ Code formatted with Pint
+
+---
+
+## 🚧 Remaining Phase (7)
 
 ### Phase 4: Attribution & Commission Commands (Week 3-4)
 
@@ -332,10 +348,10 @@ spin run php artisan test
 - [x] Performance targets met
 
 ### Phase 6 Complete When:
-- [ ] Order aggregate has business methods
-- [ ] AffiliateContract aggregate has business methods
-- [ ] Handlers use aggregate methods instead of direct access
-- [ ] Tests updated to verify aggregate behavior
+- [x] Order aggregate has business methods
+- [x] AffiliateContract aggregate has business methods
+- [x] Handlers use aggregate methods instead of direct access
+- [x] Tests updated to verify aggregate behavior
 
 ### Phase 7 Complete When:
 - [ ] No service classes remain (deleted)
@@ -395,5 +411,5 @@ spin run php artisan make:test Attribution/AttributeOrderHandlerTest --unit --ph
 ---
 
 **Last Updated**: 2025-12-28
-**Current Status**: Phase 5 Complete (5/7 phases done - 71% complete!)
+**Current Status**: Phase 6 Complete (6/7 phases done - 86% complete!)
 **Tests Passing**: 76/76 ✅

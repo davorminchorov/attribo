@@ -2,13 +2,18 @@
 
 namespace MerchantPortal\ContractConfiguration;
 
-use Exception;
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
+use Carbon\Carbon;
+use Commission\CommissionRate;
+use Commission\Money as CommissionMoney;
+use Exception;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Integration\OrderTotals;
 use MerchantPortal\Affiliate;
+use MerchantPortal\DateRange;
 
 class AffiliateContract extends Model
 {
@@ -68,5 +73,34 @@ class AffiliateContract extends Model
             default:
                 throw new Exception("Unsupported commission type: {$this->commission_type}");
         }
+    }
+
+    public function getDateRange(): DateRange
+    {
+        return new DateRange($this->starts_at, $this->ends_at);
+    }
+
+    public function isActiveAt(Carbon $date): bool
+    {
+        return $this->status === 'active'
+            && $this->getDateRange()->contains($date);
+    }
+
+    public function getCommissionRate(): CommissionRate
+    {
+        return match ($this->commission_type) {
+            'percent_net' => CommissionRate::percentage($this->config['percent'] ?? 0),
+            'fixed_per_order' => CommissionRate::fixed($this->config['fixed_denars'] ?? 0),
+        };
+    }
+
+    public function calculateCommission(OrderTotals $totals): CommissionMoney
+    {
+        $basis = match ($this->commission_type) {
+            'percent_net' => CommissionMoney::fromDenars($totals->getNetAmount()->toDenars()),
+            'fixed_per_order' => CommissionMoney::fromDenars(0),
+        };
+
+        return $this->getCommissionRate()->calculate($basis);
     }
 }

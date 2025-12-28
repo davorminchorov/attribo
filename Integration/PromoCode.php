@@ -2,7 +2,6 @@
 
 namespace Integration;
 
-use MerchantPortal\PromoCodeManagement\PromoCodeFactory;
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
 use Attribution\OrderAttribution;
@@ -11,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use MerchantPortal\PromoCodeManagement\Campaign;
+use MerchantPortal\PromoCodeManagement\PromoCodeFactory;
 
 class PromoCode extends Model
 {

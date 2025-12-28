@@ -2,8 +2,8 @@
 
 namespace Tests\Unit\Integration;
 
-use InvalidArgumentException;
 use Integration\Money;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 class MoneyTest extends TestCase

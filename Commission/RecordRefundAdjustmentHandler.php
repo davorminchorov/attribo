@@ -26,8 +26,7 @@ class RecordRefundAdjustmentHandler
         if ($order->total_denars > 0) {
             $ratio = min(max($command->refundedDenars / $order->total_denars, 0), 1);
         } else {
-            $order->needs_review = true;
-            $order->save();
+            $order->markAsNeedsReview();
         }
 
         // Calculate negative adjustment amount

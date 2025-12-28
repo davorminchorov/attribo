@@ -2,8 +2,8 @@
 
 namespace MerchantPortal;
 
-use InvalidArgumentException;
 use Carbon\Carbon;
+use InvalidArgumentException;
 
 readonly class DateRange
 {
@@ -22,7 +22,7 @@ readonly class DateRange
             return false;
         }
 
-        if (!$this->endsAt instanceof Carbon) {
+        if (! $this->endsAt instanceof Carbon) {
             return true;
         }
 

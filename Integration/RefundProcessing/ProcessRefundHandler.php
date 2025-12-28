@@ -6,9 +6,7 @@ use App\Bus\CommandBus;
 use Commission\CommissionEntry;
 use Commission\RecordRefundAdjustmentCommand;
 use Illuminate\Support\Facades\DB;
-use Integration\Money;
 use Integration\Order;
-use Integration\OrderStatus;
 
 class ProcessRefundHandler
 {
@@ -38,14 +36,8 @@ class ProcessRefundHandler
                 );
             }
 
-            // Update order status
-            $totalMoney = Money::fromDenars($order->total_denars);
-            $newStatus = $command->refundAmount->isGreaterThan($totalMoney) ||
-                         $command->refundAmount->equals($totalMoney)
-                ? OrderStatus::Refunded
-                : OrderStatus::PartiallyRefunded;
-
-            $order->update(['status' => $newStatus->value]);
+            // Update order status using aggregate method
+            $order->refund($command->refundAmount);
 
             // Record commission adjustment
             $this->commandBus->dispatch(

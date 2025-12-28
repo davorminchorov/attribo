@@ -4,8 +4,8 @@ namespace App\Providers;
 
 use App\Bus\CommandBus;
 use App\Bus\LaravelCommandBus;
-use App\Bus\QueryBus;
 use App\Bus\LaravelQueryBus;
+use App\Bus\QueryBus;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider

@@ -63,7 +63,7 @@ class IngestOrderHandler
             $order->refresh();
 
             // Attempt attribution if unattributed
-            if ($order->attribution_status === 'unattributed' && $command->promoCode) {
+            if ($order->canBeAttributed()) {
                 $attributeResult = $this->commandBus->dispatch(
                     new AttributeOrderCommand($order->id)
                 );

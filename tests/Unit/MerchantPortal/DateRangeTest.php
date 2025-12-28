@@ -2,8 +2,8 @@
 
 namespace Tests\Unit\MerchantPortal;
 
-use InvalidArgumentException;
 use Carbon\Carbon;
+use InvalidArgumentException;
 use MerchantPortal\DateRange;
 use PHPUnit\Framework\TestCase;
 

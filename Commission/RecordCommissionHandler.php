@@ -39,8 +39,7 @@ class RecordCommissionHandler
                 ->first();
 
             if (! $contract) {
-                $order->needs_review = true;
-                $order->save();
+                $order->markAsNeedsReview();
 
                 return new RecordCommissionResult(
                     commission: null,
@@ -48,13 +47,9 @@ class RecordCommissionHandler
                 );
             }
 
-            // Calculate commission using the contract's method
-            $amountDenars = $contract->calculateCommissionDenars(
-                $order->subtotal_denars,
-                $order->discount_denars,
-                $order->tax_denars,
-                $order->shipping_denars
-            );
+            // Calculate commission using the contract's aggregate method
+            $commission = $contract->calculateCommission($order->getTotals());
+            $amountDenars = $commission->toDenars();
 
             // Create commission entry
             $commission = CommissionEntry::create([
