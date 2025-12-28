@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdatePromoCodeRequest extends FormRequest
 {
@@ -21,7 +22,7 @@ class UpdatePromoCodeRequest extends FormRequest
                 'sometimes',
                 'string',
                 'max:255',
-                \Illuminate\Validation\Rule::unique('promo_codes', 'code')
+                Rule::unique('promo_codes', 'code')
                     ->where('workspace_id', $this->user()->workspace_id)
                     ->ignore($this->route('promo_code')),
             ],

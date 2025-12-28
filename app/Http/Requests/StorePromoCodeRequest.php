@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StorePromoCodeRequest extends FormRequest
 {
@@ -17,13 +18,19 @@ class StorePromoCodeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'affiliate_id' => ['required', 'exists:affiliates,id'],
-            'campaign_id' => ['required', 'exists:campaigns,id'],
+            'affiliate_id' => [
+                'required',
+                Rule::exists('affiliates', 'id')->where('workspace_id', $this->user()->workspace_id),
+            ],
+            'campaign_id' => [
+                'required',
+                Rule::exists('campaigns', 'id')->where('workspace_id', $this->user()->workspace_id),
+            ],
             'code' => [
                 'required',
                 'string',
                 'max:255',
-                \Illuminate\Validation\Rule::unique('promo_codes', 'code')
+                Rule::unique('promo_codes', 'code')
                     ->where('workspace_id', $this->user()->workspace_id),
             ],
             'status' => ['required', 'string', 'in:active,inactive'],

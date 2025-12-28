@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreAffiliateContractRequest extends FormRequest
 {
@@ -17,7 +18,10 @@ class StoreAffiliateContractRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'affiliate_id' => ['required', 'exists:affiliates,id'],
+            'affiliate_id' => [
+                'required',
+                Rule::exists('affiliates', 'id')->where('workspace_id', $this->user()->workspace_id),
+            ],
             'status' => [
                 'required',
                 'string',
