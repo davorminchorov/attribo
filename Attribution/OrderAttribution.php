@@ -1,6 +1,6 @@
 <?php
 
-namespace Attribution\Models;
+namespace Attribution;
 
 use App\Models\Affiliate;
 use App\Models\Order;

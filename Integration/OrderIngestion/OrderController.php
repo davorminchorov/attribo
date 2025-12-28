@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Workspace;
 use App\Services\CommissionService;
-use Attribution\Services\AttributionService;
+use Attribution\AttributionService;
 use Illuminate\Http\JsonResponse;
 
 class OrderController extends Controller

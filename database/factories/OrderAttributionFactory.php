@@ -2,11 +2,11 @@
 
 namespace Database\Factories;
 
-use Attribution\Models\OrderAttribution;
+use Attribution\OrderAttribution;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\Attribution\Models\OrderAttribution>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\Attribution\OrderAttribution>
  */
 class OrderAttributionFactory extends Factory
 {

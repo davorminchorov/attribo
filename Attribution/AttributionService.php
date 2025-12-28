@@ -1,10 +1,9 @@
 <?php
 
-namespace Attribution\Services;
+namespace Attribution;
 
 use App\Models\Affiliate;
 use App\Models\Order;
-use Attribution\Models\OrderAttribution;
 use Illuminate\Support\Facades\DB;
 use MerchantPortal\PromoCodeManagement\PromoCode;
 

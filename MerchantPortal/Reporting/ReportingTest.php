@@ -7,7 +7,7 @@ use App\Models\CommissionEntry;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\Workspace;
-use Attribution\Models\OrderAttribution;
+use Attribution\OrderAttribution;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use MerchantPortal\PromoCodeManagement\PromoCode;
