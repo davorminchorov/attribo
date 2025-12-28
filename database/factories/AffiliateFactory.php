@@ -3,12 +3,15 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use MerchantPortal\Affiliate;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Affiliate>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\MerchantPortal\Affiliate>
  */
 class AffiliateFactory extends Factory
 {
+    protected $model = Affiliate::class;
+
     /**
      * Define the model's default state.
      *

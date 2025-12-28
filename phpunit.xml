@@ -10,6 +10,10 @@
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
+            <directory>Commission/Tests/Feature</directory>
+            <directory>Integration/*/Tests/Feature</directory>
+            <directory>MerchantPortal/*/Tests/Feature</directory>
+            <directory>AffiliatePortal/*/Tests/Feature</directory>
         </testsuite>
     </testsuites>
     <source>
