@@ -1,38 +1,25 @@
 <?php
 
-namespace MerchantPortal\ContractConfiguration\Models;
+namespace MerchantPortal\PromoCodeManagement;
 
-use App\Models\Affiliate;
-use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class MerchantPortalAffiliateContract extends Model
+class MerchantPortalPromoCode extends Model
 {
+    /** @use HasFactory<\Database\Factories\PromoCodeFactory> */
     use BelongsToWorkspace, HasFactory;
-
-    protected $table = 'affiliate_contracts';
 
     protected $fillable = [
         'workspace_id',
         'affiliate_id',
+        'campaign_id',
+        'code',
         'status',
-        'commission_type',
-        'config',
-        'starts_at',
-        'ends_at',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'config' => 'array',
-            'starts_at' => 'datetime',
-            'ends_at' => 'datetime',
-        ];
-    }
 
     public function workspace(): BelongsTo
     {
@@ -44,8 +31,20 @@ class MerchantPortalAffiliateContract extends Model
         return $this->belongsTo(Affiliate::class);
     }
 
+    public function campaign(): BelongsTo
+    {
+        return $this->belongsTo(MerchantPortalCampaign::class);
+    }
+
+    public function attributions(): HasMany
+    {
+        return $this->hasMany(OrderAttribution::class);
+    }
+
+    protected $table = 'promo_codes';
+
     protected static function newFactory()
     {
-        return \MerchantPortal\ContractConfiguration\Factories\MerchantPortalAffiliateContractFactory::new();
+        return \MerchantPortal\PromoCodeManagement\MerchantPortalPromoCodeFactory::new();
     }
 }

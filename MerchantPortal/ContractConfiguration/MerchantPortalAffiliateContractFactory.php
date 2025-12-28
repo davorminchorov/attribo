@@ -1,10 +1,10 @@
 <?php
 
-namespace MerchantPortal\ContractConfiguration\Factories;
+namespace MerchantPortal\ContractConfiguration;
 
 use App\Models\Affiliate;
 use App\Models\Workspace;
-use MerchantPortal\ContractConfiguration\Models\MerchantPortalAffiliateContract;
+use MerchantPortal\ContractConfiguration\MerchantPortalAffiliateContract;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
