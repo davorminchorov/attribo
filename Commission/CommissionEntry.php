@@ -68,7 +68,7 @@ final class CommissionEntry extends Model
      * @param  string  $externalEventId  The external event ID for idempotency
      * @return self The created adjustment entry
      *
-     * @throws \DomainException If this is not an earning entry
+     * @throws \App\Commission\Exceptions\CannotCreateAdjustmentException If this is not an earning entry
      */
     public function createRefundAdjustment(
         int $refundedDenars,
@@ -77,7 +77,7 @@ final class CommissionEntry extends Model
     ): self {
         // Business rule: Can only adjust earning entries
         if ($this->type !== 'earning') {
-            throw new \DomainException('Can only create adjustments from earning entries');
+            throw \App\Commission\Exceptions\CannotCreateAdjustmentException::fromNonEarningEntry($this->type);
         }
 
         // Calculate refund ratio

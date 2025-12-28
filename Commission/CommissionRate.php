@@ -2,7 +2,8 @@
 
 namespace Commission;
 
-use InvalidArgumentException;
+use App\Commission\Exceptions\InvalidCommissionPercentageException;
+use App\Commission\Exceptions\InvalidFixedCommissionAmountException;
 
 final readonly class CommissionRate
 {
@@ -12,11 +13,11 @@ final readonly class CommissionRate
         private ?int $fixedDenars
     ) {
         if ($type === CommissionType::PercentNet && ($percentage === null || $percentage < 0 || $percentage > 100)) {
-            throw new InvalidArgumentException('Invalid percentage');
+            throw InvalidCommissionPercentageException::create($percentage ?? 0);
         }
 
         if ($type === CommissionType::FixedPerOrder && ($fixedDenars === null || $fixedDenars < 0)) {
-            throw new InvalidArgumentException('Invalid fixed amount');
+            throw InvalidFixedCommissionAmountException::create($fixedDenars ?? 0);
         }
     }
 

@@ -2,14 +2,14 @@
 
 namespace Commission;
 
-use InvalidArgumentException;
+use App\Commission\Exceptions\NegativeMoneyException;
 
 final readonly class Money
 {
     public function __construct(private int $denars)
     {
         if ($denars < 0) {
-            throw new InvalidArgumentException('Money cannot be negative');
+            throw NegativeMoneyException::create($denars);
         }
     }
 

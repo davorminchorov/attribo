@@ -2,8 +2,8 @@
 
 namespace Integration\Tests\Unit;
 
+use App\Integration\Exceptions\NegativeMoneyException;
 use Integration\Money;
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 class MoneyTest extends TestCase
@@ -17,7 +17,7 @@ class MoneyTest extends TestCase
 
     public function test_it_throws_exception_for_negative_amount(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(NegativeMoneyException::class);
         $this->expectExceptionMessage('Money cannot be negative');
 
         Money::fromDenars(-100);

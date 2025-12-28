@@ -2,8 +2,8 @@
 
 namespace MerchantPortal;
 
+use App\MerchantPortal\Exceptions\InvalidDateRangeException;
 use Carbon\Carbon;
-use InvalidArgumentException;
 
 final readonly class DateRange
 {
@@ -12,7 +12,7 @@ final readonly class DateRange
         public ?Carbon $endsAt = null
     ) {
         if ($endsAt && $startsAt->isAfter($endsAt)) {
-            throw new InvalidArgumentException('Start date must be before end date');
+            throw InvalidDateRangeException::startMustBeBeforeEnd($startsAt, $endsAt);
         }
     }
 
