@@ -3,13 +3,18 @@
 namespace AffiliatePortal\MyCodes;
 
 use AffiliatePortal\Affiliate;
+use App\Bus\QueryBus;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use MerchantPortal\PromoCodeManagement\PromoCode;
 
-class MyPromoCodesController extends Controller
+final class MyPromoCodesController extends Controller
 {
+    public function __construct(
+        private QueryBus $queryBus,
+        private PromoCodeTransformer $transformer
+    ) {}
+
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -17,10 +22,10 @@ class MyPromoCodesController extends Controller
             ->where('user_id', $user->id)
             ->firstOrFail();
 
-        $promoCodes = PromoCode::query()
-            ->where('affiliate_id', $affiliate->id)
-            ->get();
+        $promoCodes = $this->queryBus->ask(
+            new GetAffiliatePromoCodesQuery($affiliate->id)
+        );
 
-        return new JsonResponse($promoCodes);
+        return new JsonResponse($this->transformer->transformMany($promoCodes));
     }
 }

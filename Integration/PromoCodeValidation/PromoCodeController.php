@@ -2,34 +2,30 @@
 
 namespace Integration\PromoCodeValidation;
 
+use App\Bus\QueryBus;
 use App\Http\Controllers\Controller;
 use App\Models\Workspace;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Integration\PromoCode;
 
-class PromoCodeController extends Controller
+final class PromoCodeController extends Controller
 {
+    public function __construct(
+        private QueryBus $queryBus,
+        private PromoCodeValidationTransformer $transformer
+    ) {}
+
     public function show(Request $request, string $code): JsonResponse
     {
         /** @var Workspace $workspace */
         $workspace = $request->attributes->get('workspace');
 
-        $promoCode = PromoCode::where('workspace_id', $workspace->id)
-            ->where('code', $code)
-            ->first();
+        $validation = $this->queryBus->ask(
+            new ValidatePromoCodeQuery($workspace->id, $code)
+        );
 
-        if (! $promoCode) {
-            return new JsonResponse([
-                'valid' => false,
-                'message' => 'Promo code not found.',
-            ], 404);
-        }
+        $statusCode = $validation->valid ? 200 : 404;
 
-        return new JsonResponse([
-            'valid' => true,
-            'code' => $promoCode->code,
-            'affiliate_id' => $promoCode->affiliate_id,
-        ]);
+        return new JsonResponse($this->transformer->transform($validation), $statusCode);
     }
 }

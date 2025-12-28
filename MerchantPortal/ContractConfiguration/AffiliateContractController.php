@@ -2,14 +2,22 @@
 
 namespace MerchantPortal\ContractConfiguration;
 
+use App\Bus\CommandBus;
+use App\Bus\QueryBus;
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class AffiliateContractController extends Controller
+final class AffiliateContractController extends Controller
 {
     use AuthorizesRequests;
+
+    public function __construct(
+        private QueryBus $queryBus,
+        private CommandBus $commandBus,
+        private AffiliateContractTransformer $transformer
+    ) {}
 
     /**
      * Display a listing of the resource.
@@ -18,9 +26,11 @@ class AffiliateContractController extends Controller
     {
         $this->authorize('viewAny', AffiliateContract::class);
 
-        $contracts = AffiliateContract::where('workspace_id', $request->user()->workspace_id)->get();
+        $contracts = $this->queryBus->ask(
+            new GetAffiliateContractsQuery($request->user()->workspace_id)
+        );
 
-        return new JsonResponse($contracts);
+        return new JsonResponse($this->transformer->transformMany($contracts));
     }
 
     /**
@@ -30,12 +40,17 @@ class AffiliateContractController extends Controller
     {
         $this->authorize('create', AffiliateContract::class);
 
-        $contract = AffiliateContract::create([
-            ...$request->validated(),
-            'workspace_id' => $request->user()->workspace_id,
-        ]);
+        $dto = $this->commandBus->dispatch(new CreateAffiliateContractCommand(
+            workspaceId: $request->user()->workspace_id,
+            affiliateId: $request->validated('affiliate_id'),
+            status: $request->validated('status'),
+            commissionType: $request->validated('commission_type'),
+            config: $request->validated('config'),
+            startsAt: $request->validated('starts_at'),
+            endsAt: $request->validated('ends_at')
+        ));
 
-        return new JsonResponse($contract, 201);
+        return new JsonResponse($this->transformer->transform($dto), 201);
     }
 
     /**
@@ -45,7 +60,11 @@ class AffiliateContractController extends Controller
     {
         $this->authorize('view', $affiliateContract);
 
-        return new JsonResponse($affiliateContract);
+        $dto = $this->queryBus->ask(
+            new GetAffiliateContractQuery($affiliateContract->id)
+        );
+
+        return new JsonResponse($this->transformer->transform($dto));
     }
 
     /**
@@ -55,9 +74,16 @@ class AffiliateContractController extends Controller
     {
         $this->authorize('update', $affiliateContract);
 
-        $affiliateContract->update($request->validated());
+        $dto = $this->commandBus->dispatch(new UpdateAffiliateContractCommand(
+            contractId: $affiliateContract->id,
+            status: $request->validated('status', $affiliateContract->status),
+            commissionType: $request->validated('commission_type', $affiliateContract->commission_type),
+            config: $request->validated('config', $affiliateContract->config),
+            startsAt: $request->validated('starts_at') ?? $affiliateContract->starts_at->toDateTimeImmutable(),
+            endsAt: $request->validated('ends_at') ?? $affiliateContract->ends_at?->toDateTimeImmutable()
+        ));
 
-        return new JsonResponse($affiliateContract);
+        return new JsonResponse($this->transformer->transform($dto));
     }
 
     /**
@@ -67,8 +93,11 @@ class AffiliateContractController extends Controller
     {
         $this->authorize('delete', $affiliateContract);
 
-        $affiliateContract->delete();
+        $this->commandBus->dispatch(
+            new DeleteAffiliateContractCommand($affiliateContract->id)
+        );
 
         return new JsonResponse(null, 204);
     }
 }
+

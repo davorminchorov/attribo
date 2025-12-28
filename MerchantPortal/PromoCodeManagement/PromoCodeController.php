@@ -2,14 +2,22 @@
 
 namespace MerchantPortal\PromoCodeManagement;
 
+use App\Bus\CommandBus;
+use App\Bus\QueryBus;
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class PromoCodeController extends Controller
+final class PromoCodeController extends Controller
 {
     use AuthorizesRequests;
+
+    public function __construct(
+        private QueryBus $queryBus,
+        private CommandBus $commandBus,
+        private PromoCodeTransformer $transformer
+    ) {}
 
     /**
      * Display a listing of the resource.
@@ -18,9 +26,11 @@ class PromoCodeController extends Controller
     {
         $this->authorize('viewAny', PromoCode::class);
 
-        $promoCodes = PromoCode::where('workspace_id', $request->user()->workspace_id)->get();
+        $promoCodes = $this->queryBus->ask(
+            new GetPromoCodesQuery($request->user()->workspace_id)
+        );
 
-        return new JsonResponse($promoCodes);
+        return new JsonResponse($this->transformer->transformMany($promoCodes));
     }
 
     /**
@@ -30,12 +40,14 @@ class PromoCodeController extends Controller
     {
         $this->authorize('create', PromoCode::class);
 
-        $promoCode = PromoCode::create([
-            ...$request->validated(),
-            'workspace_id' => $request->user()->workspace_id,
-        ]);
+        $dto = $this->commandBus->dispatch(new CreatePromoCodeCommand(
+            workspaceId: $request->user()->workspace_id,
+            affiliateId: $request->validated('affiliate_id'),
+            code: $request->validated('code'),
+            status: $request->validated('status')
+        ));
 
-        return new JsonResponse($promoCode, 201);
+        return new JsonResponse($this->transformer->transform($dto), 201);
     }
 
     /**
@@ -45,7 +57,11 @@ class PromoCodeController extends Controller
     {
         $this->authorize('view', $promoCode);
 
-        return new JsonResponse($promoCode);
+        $dto = $this->queryBus->ask(
+            new GetPromoCodeQuery($promoCode->id)
+        );
+
+        return new JsonResponse($this->transformer->transform($dto));
     }
 
     /**
@@ -55,9 +71,14 @@ class PromoCodeController extends Controller
     {
         $this->authorize('update', $promoCode);
 
-        $promoCode->update($request->validated());
+        $dto = $this->commandBus->dispatch(new UpdatePromoCodeCommand(
+            promoCodeId: $promoCode->id,
+            affiliateId: $request->validated('affiliate_id', $promoCode->affiliate_id),
+            code: $request->validated('code', $promoCode->code),
+            status: $request->validated('status', $promoCode->status)
+        ));
 
-        return new JsonResponse($promoCode);
+        return new JsonResponse($this->transformer->transform($dto));
     }
 
     /**
@@ -67,7 +88,9 @@ class PromoCodeController extends Controller
     {
         $this->authorize('delete', $promoCode);
 
-        $promoCode->delete();
+        $this->commandBus->dispatch(
+            new DeletePromoCodeCommand($promoCode->id)
+        );
 
         return new JsonResponse(null, 204);
     }

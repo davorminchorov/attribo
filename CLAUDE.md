@@ -67,6 +67,7 @@ This project follows strict architectural principles to maintain code quality, t
 
 ### Architecture Patterns
 - **USE CQRS (Command Query Responsibility Segregation)** - Separate write operations (commands) from read operations (queries). Use dedicated write models and read models with their own repositories.
+- **ALWAYS USE RESPONSE TRANSFORMERS / VIEW MODELS** - Always use dedicated transformer classes to control API response data. Never return DTOs or models directly in JSON responses. Transformers should be `final readonly` classes that accept DTOs and transform them to arrays.
 - **VERTICAL SLICE ARCHITECTURE** - Every vertical slice will have its own code and it shouldn't be using dependencies from other slices. Keep features isolated and self-contained.
 - **AVOID UNIFIED DATA MODELS** - Do not try to use too many Eloquent relationships. Avoid creating god models with dozens of relationships. Each slice can have its own view of the data.
 - **BUSINESS LOGIC PLACEMENT** - Do not put business logic in command handlers or event listeners. Always use aggregates or value objects for business logic. Handlers should orchestrate, not implement business rules.
