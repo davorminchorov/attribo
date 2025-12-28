@@ -42,17 +42,6 @@ final readonly class RecordCommissionHandler
                 $order->occurred_at
             );
 
-            if (! $contract) {
-                // No contract - order will mark itself for review
-                $order->markAsNeedsReview('no_contract');
-                $this->eventDispatcher->dispatchMany($order->releaseEvents());
-
-                return new RecordCommissionResult(
-                    commission: null,
-                    wasRecorded: false
-                );
-            }
-
             // 3. Execute business logic (aggregate responsibility)
             $externalEventId = $order->external_event_id
                 ?? "manual:resolve:{$order->id}:".$this->clock->now()->getTimestamp();

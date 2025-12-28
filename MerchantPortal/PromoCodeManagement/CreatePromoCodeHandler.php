@@ -6,12 +6,13 @@ final readonly class CreatePromoCodeHandler
 {
     public function handle(CreatePromoCodeCommand $command): PromoCodeDTO
     {
-        $promoCode = PromoCode::create([
-            'workspace_id' => $command->workspaceId,
-            'affiliate_id' => $command->affiliateId,
-            'code' => $command->code,
-            'status' => $command->status,
-        ]);
+        // Execute business logic (aggregate responsibility)
+        $promoCode = PromoCode::issue(
+            workspaceId: $command->workspaceId,
+            affiliateId: $command->affiliateId,
+            code: $command->code,
+            status: $command->status
+        );
 
         return new PromoCodeDTO(
             id: $promoCode->id,

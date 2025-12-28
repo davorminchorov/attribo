@@ -6,13 +6,15 @@ final readonly class UpdatePromoCodeHandler
 {
     public function handle(UpdatePromoCodeCommand $command): PromoCodeDTO
     {
+        // Load aggregate (handler responsibility - infrastructure)
         $promoCode = PromoCode::findOrFail($command->promoCodeId);
 
-        $promoCode->update([
-            'affiliate_id' => $command->affiliateId,
-            'code' => $command->code,
-            'status' => $command->status,
-        ]);
+        // Execute business logic (aggregate responsibility)
+        $promoCode->amend(
+            affiliateId: $command->affiliateId,
+            code: $command->code,
+            status: $command->status
+        );
 
         return new PromoCodeDTO(
             id: $promoCode->id,

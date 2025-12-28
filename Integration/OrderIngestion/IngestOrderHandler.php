@@ -46,17 +46,13 @@ final readonly class IngestOrderHandler
                 $command->externalId
             );
 
-            // Set occurred_at for new orders only
-            if (! $order->exists) {
-                $order->occurred_at = $command->occurredAt;
-            }
-
             // 4. Execute business logic (aggregate responsibility)
             $order->ingest(
                 totals: $totals,
                 externalEventId: $command->eventId,
                 status: $command->status,
-                promoCode: $command->promoCode
+                promoCode: $command->promoCode,
+                occurredAt: $command->occurredAt
             );
 
             // 5. Dispatch events

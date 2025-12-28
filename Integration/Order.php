@@ -240,13 +240,20 @@ final class Order extends Model
      * @param  string  $externalEventId  The external event ID for idempotency
      * @param  OrderStatus  $status  The order status
      * @param  string|null  $promoCode  The promo code text (if any)
+     * @param  \DateTimeInterface|null  $occurredAt  When the order occurred (required for new orders)
      */
     public function ingest(
         OrderTotals $totals,
         string $externalEventId,
         OrderStatus $status,
-        ?string $promoCode
+        ?string $promoCode,
+        ?\DateTimeInterface $occurredAt = null
     ): void {
+        // Business rule: Set occurred_at for new orders only
+        if (! $this->exists && $occurredAt) {
+            $this->occurred_at = $occurredAt;
+        }
+
         // Update order data
         $this->external_event_id = $externalEventId;
         $this->status = $status->value;
@@ -280,17 +287,24 @@ final class Order extends Model
     /**
      * Record commission for this order using the given contract.
      *
-     * @param  AffiliateContract  $contract  The affiliate contract to use for calculating commission
+     * @param  AffiliateContract|null  $contract  The affiliate contract to use for calculating commission
      * @param  OrderAttribution  $attribution  The attribution record
      * @param  string  $externalEventId  The external event ID for idempotency
      * @return CommissionEntry|null Commission entry, or null if order needs review
      */
     public function recordCommission(
-        AffiliateContract $contract,
+        ?AffiliateContract $contract,
         OrderAttribution $attribution,
         string $externalEventId
     ): ?CommissionEntry {
-        // Validate contract is active for this order's date
+        // Business rule: Cannot record commission without a contract
+        if (! $contract) {
+            $this->markAsNeedsReview('no_contract');
+
+            return null;
+        }
+
+        // Business rule: Contract must be active for this order's date
         if (! $contract->isActiveAt($this->occurred_at)) {
             $this->markAsNeedsReview('no_contract');
 
@@ -330,6 +344,37 @@ final class Order extends Model
         ));
 
         return $commissionEntry;
+    }
+
+    /**
+     * Record a refund adjustment for this order.
+     *
+     * This method validates that the order total is valid for processing a refund adjustment.
+     * If the total is zero or negative, the order is marked for review and no adjustment is created.
+     *
+     * @param  CommissionEntry  $originalEarning  The original earning commission entry
+     * @param  int  $refundedDenars  The amount refunded in denars
+     * @param  string  $externalEventId  The external event ID for idempotency
+     * @return CommissionEntry|null The created adjustment entry, or null if order needs review
+     */
+    public function recordRefundAdjustment(
+        CommissionEntry $originalEarning,
+        int $refundedDenars,
+        string $externalEventId
+    ): ?CommissionEntry {
+        // Business rule: Cannot process refund adjustments for orders with zero or negative totals
+        if ($this->total_denars <= 0) {
+            $this->markAsNeedsReview('zero_total');
+
+            return null;
+        }
+
+        // Delegate to commission entry to create the adjustment
+        return $originalEarning->createRefundAdjustment(
+            refundedDenars: $refundedDenars,
+            orderTotalDenars: $this->total_denars,
+            externalEventId: $externalEventId
+        );
     }
 
     /**

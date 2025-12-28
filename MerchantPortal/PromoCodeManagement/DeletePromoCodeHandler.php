@@ -6,7 +6,10 @@ final readonly class DeletePromoCodeHandler
 {
     public function handle(DeletePromoCodeCommand $command): void
     {
+        // Load aggregate (handler responsibility - infrastructure)
         $promoCode = PromoCode::findOrFail($command->promoCodeId);
-        $promoCode->delete();
+
+        // Execute business logic (aggregate responsibility)
+        $promoCode->revoke();
     }
 }

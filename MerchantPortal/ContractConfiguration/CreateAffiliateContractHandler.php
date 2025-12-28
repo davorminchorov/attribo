@@ -6,15 +6,16 @@ final readonly class CreateAffiliateContractHandler
 {
     public function handle(CreateAffiliateContractCommand $command): AffiliateContractDTO
     {
-        $contract = AffiliateContract::create([
-            'workspace_id' => $command->workspaceId,
-            'affiliate_id' => $command->affiliateId,
-            'status' => $command->status,
-            'commission_type' => $command->commissionType,
-            'config' => $command->config,
-            'starts_at' => $command->startsAt,
-            'ends_at' => $command->endsAt,
-        ]);
+        // Execute business logic (aggregate responsibility)
+        $contract = AffiliateContract::establish(
+            workspaceId: $command->workspaceId,
+            affiliateId: $command->affiliateId,
+            status: $command->status,
+            commissionType: $command->commissionType,
+            config: $command->config,
+            startsAt: $command->startsAt,
+            endsAt: $command->endsAt
+        );
 
         return new AffiliateContractDTO(
             id: $contract->id,

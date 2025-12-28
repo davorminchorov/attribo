@@ -29,24 +29,14 @@ final readonly class RecordRefundAdjustmentHandler
                 );
             }
 
-            // 2. Check for zero total edge case
-            if ($order->total_denars <= 0) {
-                $order->markAsNeedsReview('zero_total');
-                $this->eventDispatcher->dispatchMany($order->releaseEvents());
-
-                return new RecordRefundAdjustmentResult(
-                    adjustment: null
-                );
-            }
-
-            // 3. Execute business logic (aggregate responsibility)
-            $adjustment = $originalEarning->createRefundAdjustment(
+            // 2. Execute business logic (aggregate responsibility)
+            $adjustment = $order->recordRefundAdjustment(
+                originalEarning: $originalEarning,
                 refundedDenars: $command->refundedDenars,
-                orderTotalDenars: $order->total_denars,
                 externalEventId: $command->externalEventId
             );
 
-            // 4. Dispatch events from aggregates
+            // 3. Dispatch events from aggregates
             $this->eventDispatcher->dispatchMany($order->releaseEvents());
             $this->eventDispatcher->dispatchMany($originalEarning->releaseEvents());
 

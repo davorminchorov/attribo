@@ -6,15 +6,17 @@ final readonly class UpdateAffiliateContractHandler
 {
     public function handle(UpdateAffiliateContractCommand $command): AffiliateContractDTO
     {
+        // Load aggregate (handler responsibility - infrastructure)
         $contract = AffiliateContract::findOrFail($command->contractId);
 
-        $contract->update([
-            'status' => $command->status,
-            'commission_type' => $command->commissionType,
-            'config' => $command->config,
-            'starts_at' => $command->startsAt,
-            'ends_at' => $command->endsAt,
-        ]);
+        // Execute business logic (aggregate responsibility)
+        $contract->reconfigure(
+            status: $command->status,
+            commissionType: $command->commissionType,
+            config: $command->config,
+            startsAt: $command->startsAt,
+            endsAt: $command->endsAt
+        );
 
         return new AffiliateContractDTO(
             id: $contract->id,

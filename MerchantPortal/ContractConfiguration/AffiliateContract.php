@@ -18,6 +18,11 @@ final class AffiliateContract extends Model
 {
     use HasFactory;
 
+    /**
+     * @var array<int, object>
+     */
+    private array $recordedEvents = [];
+
     protected $table = 'affiliate_contracts';
 
     protected $fillable = [
@@ -130,5 +135,103 @@ final class AffiliateContract extends Model
         };
 
         return $this->getCommissionRate()->calculate($basis);
+    }
+
+    /**
+     * Establish a new affiliate contract.
+     *
+     * @param  int  $workspaceId  The workspace ID
+     * @param  int  $affiliateId  The affiliate ID
+     * @param  string  $status  The contract status (active, inactive, etc.)
+     * @param  string  $commissionType  The commission type (percent_net, fixed_per_order)
+     * @param  array<string, mixed>  $config  The commission configuration
+     * @param  \DateTimeInterface  $startsAt  When the contract starts
+     * @param  \DateTimeInterface|null  $endsAt  When the contract ends (null for indefinite)
+     * @return self The established contract
+     */
+    public static function establish(
+        int $workspaceId,
+        int $affiliateId,
+        string $status,
+        string $commissionType,
+        array $config,
+        \DateTimeInterface $startsAt,
+        ?\DateTimeInterface $endsAt
+    ): self {
+        $contract = new self();
+        $contract->workspace_id = $workspaceId;
+        $contract->affiliate_id = $affiliateId;
+        $contract->status = $status;
+        $contract->commission_type = $commissionType;
+        $contract->config = $config;
+        $contract->starts_at = $startsAt;
+        $contract->ends_at = $endsAt;
+        $contract->save();
+
+        // Future: Record ContractEstablished event
+        // $contract->recordEvent(new ContractEstablished(...));
+
+        return $contract;
+    }
+
+    /**
+     * Reconfigure this contract with new settings.
+     *
+     * @param  string  $status  The new contract status
+     * @param  string  $commissionType  The new commission type
+     * @param  array<string, mixed>  $config  The new commission configuration
+     * @param  \DateTimeInterface  $startsAt  The new start date
+     * @param  \DateTimeInterface|null  $endsAt  The new end date (null for indefinite)
+     */
+    public function reconfigure(
+        string $status,
+        string $commissionType,
+        array $config,
+        \DateTimeInterface $startsAt,
+        ?\DateTimeInterface $endsAt
+    ): void {
+        $this->status = $status;
+        $this->commission_type = $commissionType;
+        $this->config = $config;
+        $this->starts_at = $startsAt;
+        $this->ends_at = $endsAt;
+        $this->save();
+
+        // Future: Record ContractReconfigured event
+        // $this->recordEvent(new ContractReconfigured(...));
+    }
+
+    /**
+     * Terminate this contract.
+     */
+    public function terminate(): void
+    {
+        $this->delete();
+
+        // Future: Record ContractTerminated event
+        // $this->recordEvent(new ContractTerminated(...));
+    }
+
+    /**
+     * Record a domain event for later dispatching.
+     *
+     * @param  object  $event  The event to record
+     */
+    private function recordEvent(object $event): void
+    {
+        $this->recordedEvents[] = $event;
+    }
+
+    /**
+     * Release and clear all recorded events.
+     *
+     * @return array<int, object> The recorded events
+     */
+    public function releaseEvents(): array
+    {
+        $events = $this->recordedEvents;
+        $this->recordedEvents = [];
+
+        return $events;
     }
 }
