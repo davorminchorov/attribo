@@ -1,15 +1,19 @@
 <?php
 
-namespace Database\Factories;
+namespace MerchantPortal\Factories;
 
+use App\Models\Workspace;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Integration\Order;
+use MerchantPortal\Order;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\Integration\Order>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\MerchantPortal\Order>
  */
-class OrderFactory extends Factory
+final class OrderFactory extends Factory
 {
+    /**
+     * @var class-string<Order>
+     */
     protected $model = Order::class;
 
     /**
@@ -20,7 +24,7 @@ class OrderFactory extends Factory
     public function definition(): array
     {
         return [
-            'workspace_id' => \App\Models\Workspace::factory(),
+            'workspace_id' => Workspace::factory(),
             'external_id' => fake()->unique()->uuid(),
             'status' => 'paid',
             'needs_review' => false,

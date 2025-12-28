@@ -1,17 +1,21 @@
 <?php
 
-namespace Database\Factories;
+namespace AffiliatePortal\Factories;
 
-use Commission\Affiliate;
-use Commission\CommissionEntry;
-use Commission\Order;
+use AffiliatePortal\Affiliate;
+use AffiliatePortal\CommissionEntry;
+use AffiliatePortal\Order;
+use App\Models\Workspace;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\Commission\CommissionEntry>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\AffiliatePortal\CommissionEntry>
  */
-class CommissionEntryFactory extends Factory
+final class CommissionEntryFactory extends Factory
 {
+    /**
+     * @var class-string<CommissionEntry>
+     */
     protected $model = CommissionEntry::class;
 
     /**
@@ -22,7 +26,7 @@ class CommissionEntryFactory extends Factory
     public function definition(): array
     {
         return [
-            'workspace_id' => \App\Models\Workspace::factory(),
+            'workspace_id' => Workspace::factory(),
             'affiliate_id' => Affiliate::factory(),
             'order_id' => Order::factory(),
             'external_event_id' => fake()->unique()->uuid(),

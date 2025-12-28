@@ -4,19 +4,19 @@ namespace MerchantPortal;
 
 use App\Models\Workspace;
 use Attribution\OrderAttribution;
-use Database\Factories\OrderFactory;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use MerchantPortal\Factories\OrderFactory;
 
 final class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
     use HasFactory;
 
-    protected static function newFactory()
+    protected static function newFactory(): OrderFactory|Factory
     {
         return OrderFactory::new();
     }
@@ -53,10 +53,5 @@ final class Order extends Model
     public function attribution(): HasOne
     {
         return $this->hasOne(OrderAttribution::class);
-    }
-
-    public function commissionEntries(): HasMany
-    {
-        return $this->hasMany(CommissionEntry::class);
     }
 }

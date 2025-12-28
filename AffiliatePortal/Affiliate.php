@@ -2,10 +2,11 @@
 
 namespace AffiliatePortal;
 
+use AffiliatePortal\Factories\AffiliateFactory;
 use App\Models\User;
 use App\Models\Workspace;
 use Attribution\OrderAttribution;
-use Database\Factories\AffiliateFactory;
+use Commission\CommissionEntry;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

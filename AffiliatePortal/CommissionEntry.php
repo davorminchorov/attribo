@@ -2,8 +2,8 @@
 
 namespace AffiliatePortal;
 
+use AffiliatePortal\Factories\CommissionEntryFactory;
 use App\Models\Workspace;
-use Database\Factories\CommissionEntryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

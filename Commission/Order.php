@@ -4,7 +4,7 @@ namespace Commission;
 
 use App\Models\Workspace;
 use Attribution\OrderAttribution;
-use Database\Factories\OrderFactory;
+use Commission\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

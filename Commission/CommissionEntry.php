@@ -3,7 +3,7 @@
 namespace Commission;
 
 use App\Models\Workspace;
-use Database\Factories\CommissionEntryFactory;
+use Commission\Factories\CommissionEntryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

@@ -1,15 +1,19 @@
 <?php
 
-namespace Database\Factories;
+namespace MerchantPortal\Factories;
 
+use App\Models\Workspace;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use MerchantPortal\Affiliate;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\MerchantPortal\Affiliate>
  */
-class AffiliateFactory extends Factory
+final class AffiliateFactory extends Factory
 {
+    /**
+     * @var class-string<Affiliate>
+     */
     protected $model = Affiliate::class;
 
     /**
@@ -20,7 +24,7 @@ class AffiliateFactory extends Factory
     public function definition(): array
     {
         return [
-            'workspace_id' => \App\Models\Workspace::factory(),
+            'workspace_id' => Workspace::factory(),
             'display_name' => fake()->name(),
             'status' => 'active',
         ];

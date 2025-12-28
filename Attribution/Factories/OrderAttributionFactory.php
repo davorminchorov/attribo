@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Factories;
+namespace Attribution\Factories;
 
 use Attribution\OrderAttribution;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -8,8 +8,11 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\Attribution\OrderAttribution>
  */
-class OrderAttributionFactory extends Factory
+final class OrderAttributionFactory extends Factory
 {
+    /**
+     * @var class-string<OrderAttribution>
+     */
     protected $model = OrderAttribution::class;
 
     /**

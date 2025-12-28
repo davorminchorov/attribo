@@ -6,13 +6,13 @@ use App\Models\User;
 use App\Models\Workspace;
 use Attribution\OrderAttribution;
 use Commission\CommissionEntry;
-use Database\Factories\AffiliateFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use MerchantPortal\ContractConfiguration\AffiliateContract;
+use MerchantPortal\Factories\AffiliateFactory;
 use MerchantPortal\PromoCodeManagement\PromoCode;
 
 final class Affiliate extends Model

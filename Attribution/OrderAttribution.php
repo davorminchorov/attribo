@@ -3,7 +3,7 @@
 namespace Attribution;
 
 use App\Models\Order;
-use Database\Factories\OrderAttributionFactory;
+use Attribution\Factories\OrderAttributionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
