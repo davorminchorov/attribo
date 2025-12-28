@@ -3,7 +3,7 @@
 ## Milestone 1 — Foundations ✓
 - **Multi-tenant Infrastructure** ✓
   - Workspaces (multi-tenant boundary) ✓
-  - `BelongsToWorkspace` trait/scope for automatic tenancy (Planned/In Progress)
+  - `BelongsToWorkspace` trait/scope for automatic tenancy ✓
   - Database-level unique constraints for `(workspace_id, code)` and `(workspace_id, external_id)` ✓
 - **Identity & Access** ✓
   - Users + Roles (merchant_owner, merchant_staff, affiliate) ✓
@@ -65,14 +65,14 @@
 - **Manual Adjustments** ✓
   - Stable idempotency keys for manual resolutions (`manual:resolve:{order_id}`) ✓
 
-## Milestone 6 — Reporting
-- **Merchant Dashboards**
-  - Aggregate metrics by Affiliate and Promo Code
-  - Revenue, Commission Owed, and Usage Count
-  - CSV exports for payment processing
-- **Affiliate Portal**
-  - Simple dashboard showing "Total Owed" and "Active Codes"
-  - Order-level earnings visibility (with masking if required)
+## Milestone 6 — Reporting ✓
+- **Merchant Dashboards** ✓
+  - Aggregate metrics by Affiliate and Promo Code ✓
+  - Revenue, Commission Owed, and Usage Count ✓
+  - CSV exports for payment processing ✓
+- **Affiliate Portal** ✓
+  - Simple dashboard showing "Total Owed" and "Active Codes" ✓
+  - Order-level earnings visibility (with masking if required) ✓
 
 ## Suggested acceptance criteria
 - Same integration event sent twice does not duplicate ledger entries.
