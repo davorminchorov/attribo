@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "davorminchorov/attribo",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "A multi-tenant affiliate marketing SaaS focused on promo-code attribution.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
