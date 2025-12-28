@@ -11,7 +11,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(\App\Bus\CommandBus::class, \App\Bus\LaravelCommandBus::class);
+        $this->app->bind(\App\Bus\QueryBus::class, \App\Bus\LaravelQueryBus::class);
     }
 
     /**

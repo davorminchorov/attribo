@@ -4,11 +4,11 @@ namespace MerchantPortal\UnattributedOrdersQueue;
 
 use App\Http\Controllers\Controller;
 use Attribution\AttributionService;
+use Commission\CommissionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use MerchantPortal\Affiliate;
-use Commission\CommissionService;
 use MerchantPortal\Order;
 use MerchantPortal\PromoCodeManagement\PromoCode;
 
