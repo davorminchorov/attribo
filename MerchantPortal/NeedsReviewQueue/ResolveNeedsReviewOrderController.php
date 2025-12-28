@@ -3,7 +3,6 @@
 namespace MerchantPortal\NeedsReviewQueue;
 
 use App\Bus\CommandBus;
-use App\Bus\QueryBus;
 use App\Database\TransactionManagerInterface;
 use App\Http\Controllers\Controller;
 use Commission\RecordCommissionCommand;
@@ -11,34 +10,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use MerchantPortal\Order;
 
-class NeedsReviewOrderController extends Controller
+final class ResolveNeedsReviewOrderController extends Controller
 {
     public function __construct(
-        private readonly QueryBus $queryBus,
-        private readonly CommandBus $commandBus,
-        private readonly TransactionManagerInterface $transactionManager,
+        private CommandBus $commandBus,
+        private TransactionManagerInterface $transactionManager
     ) {}
 
-    /**
-     * List orders that need review for the current workspace.
-     */
-    public function index(Request $request): JsonResponse
-    {
-        $orders = $this->queryBus->ask(
-            new GetNeedsReviewOrdersQuery(
-                workspaceId: $request->user()->workspace_id,
-                page: $request->get('page', 1),
-                perPage: $request->get('per_page', 15)
-            )
-        );
-
-        return new JsonResponse($orders);
-    }
-
-    /**
-     * Resolve a "Needs Review" flag for an order.
-     */
-    public function resolve(Request $request, Order $order): JsonResponse
+    public function __invoke(Request $request, Order $order): JsonResponse
     {
         $validated = $request->validate([
             'recalculate_commission' => ['boolean'],

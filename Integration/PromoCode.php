@@ -4,6 +4,7 @@ namespace Integration;
 
 use App\Models\Workspace;
 use Attribution\OrderAttribution;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,8 +14,10 @@ use MerchantPortal\PromoCodeManagement\PromoCodeFactory;
 
 final class PromoCode extends Model
 {
-    /** @use HasFactory<\Database\Factories\PromoCodeFactory> */
+    /** @use HasFactory<PromoCodeFactory> */
     use HasFactory;
+
+    protected $table = 'promo_codes';
 
     protected $fillable = [
         'workspace_id',
@@ -44,9 +47,7 @@ final class PromoCode extends Model
         return $this->hasMany(OrderAttribution::class);
     }
 
-    protected $table = 'promo_codes';
-
-    protected static function newFactory()
+    protected static function newFactory(): Factory|PromoCodeFactory
     {
         return PromoCodeFactory::new();
     }

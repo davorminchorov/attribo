@@ -24,7 +24,7 @@ class UpdatePromoCodeRequest extends FormRequest
                 'max:255',
                 Rule::unique('promo_codes', 'code')
                     ->where('workspace_id', $this->user()->workspace_id)
-                    ->ignore($this->route('promo_code')),
+                    ->ignore($this->route('promoCode')),
             ],
             'status' => ['sometimes', 'string', 'in:active,inactive'],
         ];
