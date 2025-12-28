@@ -2,8 +2,10 @@
 
 namespace MerchantPortal\NeedsReviewQueue;
 
+use App\Bus\CommandBus;
+use App\Bus\QueryBus;
 use App\Http\Controllers\Controller;
-use Commission\CommissionService;
+use Commission\RecordCommissionCommand;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -11,14 +13,23 @@ use MerchantPortal\Order;
 
 class NeedsReviewOrderController extends Controller
 {
+    public function __construct(
+        private QueryBus $queryBus,
+        private CommandBus $commandBus
+    ) {}
+
     /**
      * List orders that need review for the current workspace.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $orders = Order::where('needs_review', true)
-            ->latest()
-            ->paginate();
+        $orders = $this->queryBus->ask(
+            new GetNeedsReviewOrdersQuery(
+                workspaceId: $request->user()->workspace_id,
+                page: $request->get('page', 1),
+                perPage: $request->get('per_page', 15)
+            )
+        );
 
         return response()->json($orders);
     }
@@ -26,20 +37,26 @@ class NeedsReviewOrderController extends Controller
     /**
      * Resolve a "Needs Review" flag for an order.
      */
-    public function resolve(Request $request, Order $order, CommissionService $commissionService): JsonResponse
+    public function resolve(Request $request, Order $order): JsonResponse
     {
         $validated = $request->validate([
             'recalculate_commission' => ['boolean'],
         ]);
 
-        return DB::transaction(function () use ($order, $validated, $commissionService) {
+        return DB::transaction(function () use ($order, $validated) {
             $order->needs_review = false;
             $order->save();
 
             $commission = null;
             if ($validated['recalculate_commission'] ?? false) {
                 if ($order->attribution) {
-                    $commission = $commissionService->recordCommissionForOrder($order, $order->attribution);
+                    $commissionResult = $this->commandBus->dispatch(
+                        new RecordCommissionCommand(
+                            orderId: $order->id,
+                            attributionId: $order->attribution->id
+                        )
+                    );
+                    $commission = $commissionResult->commission;
                 }
             }
 

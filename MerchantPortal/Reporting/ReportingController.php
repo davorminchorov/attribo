@@ -2,86 +2,60 @@
 
 namespace MerchantPortal\Reporting;
 
+use App\Bus\QueryBus;
 use App\Http\Controllers\Controller;
-use Commission\CommissionEntry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use MerchantPortal\Affiliate;
-use MerchantPortal\Order;
-use MerchantPortal\PromoCodeManagement\PromoCode;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportingController extends Controller
 {
+    public function __construct(
+        private QueryBus $queryBus
+    ) {}
+
     public function summary(Request $request): JsonResponse
     {
-        $revenue = Order::query()
-            ->where('attribution_status', 'attributed')
-            ->sum('total_denars');
-
-        $commissionOwed = CommissionEntry::query()
-            ->sum('amount_denars');
-
-        $usageCount = Order::query()
-            ->where('attribution_status', 'attributed')
-            ->count();
+        $summary = $this->queryBus->ask(
+            new GetWorkspaceSummaryQuery($request->user()->workspace_id)
+        );
 
         return response()->json([
-            'revenue' => (int) $revenue,
-            'commission_owed' => (int) $commissionOwed,
-            'usage_count' => $usageCount,
+            'revenue' => $summary->revenue,
+            'commission_owed' => $summary->commissionOwed,
+            'usage_count' => $summary->usageCount,
         ]);
     }
 
     public function affiliateMetrics(Request $request): JsonResponse
     {
-        $metrics = Affiliate::query()
-            ->withSum('commissionEntries as total_commission', 'amount_denars')
-            ->withCount(['orderAttributions as usage_count'])
-            ->get()
-            ->map(function ($affiliate) {
-                // Revenue for this affiliate
-                $revenue = Order::query()
-                    ->whereHas('attribution', fn ($q) => $q->where('affiliate_id', $affiliate->id))
-                    ->sum('total_denars');
+        $metrics = $this->queryBus->ask(
+            new GetAffiliateMetricsQuery($request->user()->workspace_id)
+        );
 
-                return [
-                    'id' => $affiliate->id,
-                    'display_name' => $affiliate->display_name,
-                    'revenue' => (int) $revenue,
-                    'commission_owed' => (int) ($affiliate->total_commission ?? 0),
-                    'usage_count' => $affiliate->usage_count,
-                ];
-            });
-
-        return response()->json($metrics);
+        return response()->json(array_map(fn ($metric) => [
+            'id' => $metric->id,
+            'display_name' => $metric->displayName,
+            'revenue' => $metric->revenue,
+            'commission_owed' => $metric->commissionOwed,
+            'usage_count' => $metric->usageCount,
+        ], $metrics));
     }
 
     public function promoCodeMetrics(Request $request): JsonResponse
     {
-        $metrics = PromoCode::query()
-            ->withCount('attributions as usage_count')
-            ->get()
-            ->map(function ($promoCode) {
-                $revenue = Order::query()
-                    ->whereHas('attribution', fn ($q) => $q->where('promo_code_id', $promoCode->id))
-                    ->sum('total_denars');
+        $metrics = $this->queryBus->ask(
+            new GetPromoCodeMetricsQuery($request->user()->workspace_id)
+        );
 
-                $commission = CommissionEntry::query()
-                    ->whereHas('order.attribution', fn ($q) => $q->where('promo_code_id', $promoCode->id))
-                    ->sum('amount_denars');
-
-                return [
-                    'id' => $promoCode->id,
-                    'code' => $promoCode->code,
-                    'affiliate_name' => $promoCode->affiliate->display_name,
-                    'revenue' => (int) $revenue,
-                    'commission_owed' => (int) $commission,
-                    'usage_count' => $promoCode->usage_count,
-                ];
-            });
-
-        return response()->json($metrics);
+        return response()->json(array_map(fn ($metric) => [
+            'id' => $metric->id,
+            'code' => $metric->code,
+            'affiliate_name' => $metric->affiliateName,
+            'revenue' => $metric->revenue,
+            'commission_owed' => $metric->commissionOwed,
+            'usage_count' => $metric->usageCount,
+        ], $metrics));
     }
 
     public function exportCommissions(Request $request): StreamedResponse
@@ -94,19 +68,19 @@ class ReportingController extends Controller
             'Expires' => '0',
         ];
 
-        $callback = function () {
+        $affiliates = $this->queryBus->ask(
+            new ExportCommissionsQuery($request->user()->workspace_id)
+        );
+
+        $callback = function () use ($affiliates) {
             $file = fopen('php://output', 'w');
             fputcsv($file, ['Affiliate ID', 'Affiliate Name', 'Total Owed (Denars)']);
 
-            $affiliates = Affiliate::query()
-                ->withSum('commissionEntries as total_commission', 'amount_denars')
-                ->get();
-
             foreach ($affiliates as $affiliate) {
                 fputcsv($file, [
-                    $affiliate->id,
-                    $affiliate->display_name,
-                    (int) ($affiliate->total_commission ?? 0),
+                    $affiliate['id'],
+                    $affiliate['display_name'],
+                    $affiliate['total_commission'],
                 ]);
             }
 

@@ -48,4 +48,24 @@ class AffiliateContract extends Model
     {
         return AffiliateContractFactory::new();
     }
+
+    /**
+     * Calculate commission amount in denars based on order totals.
+     */
+    public function calculateCommissionDenars(int $subtotalDenars, int $discountDenars, int $taxDenars, int $shippingDenars): int
+    {
+        switch ($this->commission_type) {
+            case 'percent_net':
+                $netDenars = max(0, $subtotalDenars - $discountDenars - $taxDenars - $shippingDenars);
+                $percent = $this->config['percent'] ?? 0;
+
+                return (int) round($netDenars * $percent / 100);
+
+            case 'fixed_per_order':
+                return $this->config['fixed_denars'] ?? 0;
+
+            default:
+                throw new \Exception("Unsupported commission type: {$this->commission_type}");
+        }
+    }
 }

@@ -2,8 +2,9 @@
 
 namespace Integration\OrderIngestion;
 
-use Attribution\AttributionService;
-use Commission\CommissionService;
+use App\Bus\CommandBus;
+use Attribution\AttributeOrderCommand;
+use Commission\RecordCommissionCommand;
 use Illuminate\Support\Facades\DB;
 use Integration\Order;
 use Integration\OrderTotals;
@@ -11,8 +12,7 @@ use Integration\OrderTotals;
 class IngestOrderHandler
 {
     public function __construct(
-        private AttributionService $attributionService,
-        private CommissionService $commissionService
+        private CommandBus $commandBus
     ) {}
 
     public function handle(IngestOrderCommand $command): IngestOrderResult
@@ -64,10 +64,14 @@ class IngestOrderHandler
 
             // Attempt attribution if unattributed
             if ($order->attribution_status === 'unattributed' && $command->promoCode) {
-                $attribution = $this->attributionService->attributeOrder($order);
+                $attributeResult = $this->commandBus->dispatch(
+                    new AttributeOrderCommand($order->id)
+                );
 
-                if ($attribution) {
-                    $this->commissionService->recordCommissionForOrder($order, $attribution);
+                if ($attributeResult->wasAttributed && $attributeResult->attribution) {
+                    $this->commandBus->dispatch(
+                        new RecordCommissionCommand($order->id, $attributeResult->attribution->id)
+                    );
                 }
             }
 

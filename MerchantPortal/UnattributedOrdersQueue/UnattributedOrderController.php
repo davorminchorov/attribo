@@ -2,9 +2,11 @@
 
 namespace MerchantPortal\UnattributedOrdersQueue;
 
+use App\Bus\CommandBus;
+use App\Bus\QueryBus;
 use App\Http\Controllers\Controller;
-use Attribution\AttributionService;
-use Commission\CommissionService;
+use Attribution\ManuallyAttributeOrderCommand;
+use Commission\RecordCommissionCommand;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,14 +16,23 @@ use MerchantPortal\PromoCodeManagement\PromoCode;
 
 class UnattributedOrderController extends Controller
 {
+    public function __construct(
+        private QueryBus $queryBus,
+        private CommandBus $commandBus
+    ) {}
+
     /**
      * List unattributed orders for the current workspace.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $orders = Order::where('attribution_status', 'unattributed')
-            ->latest()
-            ->paginate();
+        $orders = $this->queryBus->ask(
+            new GetUnattributedOrdersQuery(
+                workspaceId: $request->user()->workspace_id,
+                page: $request->get('page', 1),
+                perPage: $request->get('per_page', 15)
+            )
+        );
 
         return response()->json($orders);
     }
@@ -29,7 +40,7 @@ class UnattributedOrderController extends Controller
     /**
      * Manually resolve attribution for an order.
      */
-    public function resolve(Request $request, Order $order, AttributionService $attributionService, CommissionService $commissionService): JsonResponse
+    public function resolve(Request $request, Order $order): JsonResponse
     {
         $validated = $request->validate([
             'affiliate_id' => ['required', 'exists:affiliates,id'],
@@ -47,15 +58,26 @@ class UnattributedOrderController extends Controller
                 ->findOrFail($validated['promo_code_id']);
         }
 
-        return DB::transaction(function () use ($order, $affiliate, $promoCode, $attributionService, $commissionService) {
-            $attribution = $attributionService->manuallyAttributeOrder($order, $affiliate, $promoCode);
+        return DB::transaction(function () use ($order, $affiliate, $promoCode) {
+            $attributionResult = $this->commandBus->dispatch(
+                new ManuallyAttributeOrderCommand(
+                    orderId: $order->id,
+                    affiliateId: $affiliate->id,
+                    promoCodeId: $promoCode?->id
+                )
+            );
 
-            $commission = $commissionService->recordCommissionForOrder($order, $attribution);
+            $commissionResult = $this->commandBus->dispatch(
+                new RecordCommissionCommand(
+                    orderId: $order->id,
+                    attributionId: $attributionResult->attribution->id
+                )
+            );
 
             return response()->json([
                 'message' => 'Order attributed successfully.',
-                'attribution' => $attribution,
-                'commission' => $commission,
+                'attribution' => $attributionResult->attribution,
+                'commission' => $commissionResult->commission,
             ]);
         });
     }

@@ -1,0 +1,35 @@
+<?php
+
+namespace MerchantPortal\Reporting;
+
+use Illuminate\Support\Facades\DB;
+use MerchantPortal\Affiliate;
+
+class GetAffiliateMetricsHandler
+{
+    /**
+     * @return array<AffiliateMetrics>
+     */
+    public function handle(GetAffiliateMetricsQuery $query): array
+    {
+        // Single optimized query with subqueries - NO N+1!
+        $metrics = Affiliate::query()
+            ->where('workspace_id', $query->workspaceId)
+            ->select([
+                'affiliates.id',
+                'affiliates.display_name',
+                DB::raw('(SELECT COALESCE(SUM(amount_denars), 0) FROM commission_entries WHERE commission_entries.affiliate_id = affiliates.id) as total_commission'),
+                DB::raw('(SELECT COALESCE(SUM(orders.total_denars), 0) FROM orders INNER JOIN order_attributions ON orders.id = order_attributions.order_id WHERE order_attributions.affiliate_id = affiliates.id AND orders.attribution_status = \'attributed\') as total_revenue'),
+                DB::raw('(SELECT COUNT(*) FROM order_attributions WHERE order_attributions.affiliate_id = affiliates.id) as usage_count'),
+            ])
+            ->get();
+
+        return $metrics->map(fn ($affiliate) => new AffiliateMetrics(
+            id: $affiliate->id,
+            displayName: $affiliate->display_name,
+            revenue: (int) $affiliate->total_revenue,
+            commissionOwed: (int) $affiliate->total_commission,
+            usageCount: (int) $affiliate->usage_count
+        ))->all();
+    }
+}

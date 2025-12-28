@@ -1,6 +1,6 @@
 # DDD Refactoring Plan - Remaining Work
 
-## ✅ Completed Phases (Phases 1-3)
+## ✅ Completed Phases (Phases 1-5)
 
 ### Phase 1: CQRS Infrastructure ✅
 - Created lightweight Command/Query buses using Laravel container
@@ -23,9 +23,32 @@
 - RefundController refactored (51→45 lines, -12%)
 - All 76 tests passing
 
+### Phase 4: Attribution & Commission Commands ✅
+- AttributeOrderCommand + Handler + Result
+- ManuallyAttributeOrderCommand + Handler + Result
+- RecordCommissionCommand + Handler + Result
+- RecordRefundAdjustmentCommand + Handler + Result
+- IngestOrderHandler now uses CommandBus for attribution and commission
+- ProcessRefundHandler now uses CommandBus for refund adjustments
+- AffiliateContract::calculateCommissionDenars() added
+- All 76 tests passing
+
+### Phase 5: Reporting Queries & N+1 Fixes ✅
+- GetWorkspaceSummaryQuery + Handler + DTO (reduced from 3 queries to 2)
+- GetAffiliateMetricsQuery + Handler + DTO (N+1 FIXED with subqueries)
+- GetPromoCodeMetricsQuery + Handler + DTO (N+1 FIXED with subqueries)
+- GetUnattributedOrdersQuery + Handler (with pagination)
+- GetNeedsReviewOrdersQuery + Handler (with pagination)
+- ExportCommissionsQuery + Handler
+- ReportingController refactored to use QueryBus
+- UnattributedOrderController refactored to use QueryBus + CommandBus
+- NeedsReviewOrderController refactored to use QueryBus + CommandBus
+- All 76 tests passing
+- Controllers are now thin (< 30 lines per method)
+
 ---
 
-## 🚧 Remaining Phases (4-7)
+## 🚧 Remaining Phases (6-7)
 
 ### Phase 4: Attribution & Commission Commands (Week 3-4)
 
@@ -297,16 +320,16 @@ spin run php artisan test
 ## Success Criteria
 
 ### Phase 4 Complete When:
-- [ ] AttributionService converted to command handlers
-- [ ] CommissionService converted to command handlers
-- [ ] All handlers use CommandBus for orchestration
-- [ ] All 76+ tests passing
+- [x] AttributionService converted to command handlers
+- [x] CommissionService converted to command handlers
+- [x] All handlers use CommandBus for orchestration
+- [x] All 76+ tests passing
 
 ### Phase 5 Complete When:
-- [ ] All reporting queries extracted
-- [ ] N+1 queries fixed (verified with query logging)
-- [ ] Controllers are thin (< 30 lines per method)
-- [ ] Performance targets met
+- [x] All reporting queries extracted
+- [x] N+1 queries fixed (verified with query logging)
+- [x] Controllers are thin (< 30 lines per method)
+- [x] Performance targets met
 
 ### Phase 6 Complete When:
 - [ ] Order aggregate has business methods
@@ -372,5 +395,5 @@ spin run php artisan make:test Attribution/AttributeOrderHandlerTest --unit --ph
 ---
 
 **Last Updated**: 2025-12-28
-**Current Status**: Phase 3 Complete (3/7 phases done)
+**Current Status**: Phase 5 Complete (5/7 phases done - 71% complete!)
 **Tests Passing**: 76/76 ✅

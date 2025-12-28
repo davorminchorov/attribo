@@ -2,8 +2,9 @@
 
 namespace Integration\RefundProcessing;
 
+use App\Bus\CommandBus;
 use Commission\CommissionEntry;
-use Commission\CommissionService;
+use Commission\RecordRefundAdjustmentCommand;
 use Illuminate\Support\Facades\DB;
 use Integration\Money;
 use Integration\Order;
@@ -12,7 +13,7 @@ use Integration\OrderStatus;
 class ProcessRefundHandler
 {
     public function __construct(
-        private CommissionService $commissionService
+        private CommandBus $commandBus
     ) {}
 
     public function handle(ProcessRefundCommand $command): ProcessRefundResult
@@ -47,10 +48,12 @@ class ProcessRefundHandler
             $order->update(['status' => $newStatus->value]);
 
             // Record commission adjustment
-            $this->commissionService->recordAdjustmentForRefund(
-                $order,
-                $command->refundAmount->toDenars(),
-                $command->eventId
+            $this->commandBus->dispatch(
+                new RecordRefundAdjustmentCommand(
+                    $order->id,
+                    $command->refundAmount->toDenars(),
+                    $command->eventId
+                )
             );
 
             return new ProcessRefundResult(
