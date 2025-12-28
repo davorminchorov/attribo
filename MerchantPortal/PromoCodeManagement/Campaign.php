@@ -2,7 +2,6 @@
 
 namespace MerchantPortal\PromoCodeManagement;
 
-use App\Traits\BelongsToWorkspace;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final class Campaign extends Model
 {
     /** @use HasFactory<\Database\Factories\CampaignFactory> */
-    use BelongsToWorkspace, HasFactory;
+    use HasFactory;
 
     protected $fillable = [
         'workspace_id',

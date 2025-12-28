@@ -18,7 +18,7 @@ class AffiliateContractController extends Controller
     {
         $this->authorize('viewAny', AffiliateContract::class);
 
-        $contracts = AffiliateContract::all();
+        $contracts = AffiliateContract::where('workspace_id', $request->user()->workspace_id)->get();
 
         return response()->json($contracts);
     }
@@ -30,7 +30,10 @@ class AffiliateContractController extends Controller
     {
         $this->authorize('create', AffiliateContract::class);
 
-        $contract = AffiliateContract::create($request->validated());
+        $contract = AffiliateContract::create([
+            ...$request->validated(),
+            'workspace_id' => $request->user()->workspace_id,
+        ]);
 
         return response()->json($contract, 201);
     }

@@ -3,7 +3,6 @@
 namespace AffiliatePortal;
 
 use App\Models\Workspace;
-use App\Traits\BelongsToWorkspace;
 use Database\Factories\CommissionEntryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 final class CommissionEntry extends Model
 {
     /** @use HasFactory<CommissionEntryFactory> */
-    use BelongsToWorkspace, HasFactory;
+    use HasFactory;
 
     protected static function newFactory()
     {

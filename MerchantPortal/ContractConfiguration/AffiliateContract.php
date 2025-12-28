@@ -3,7 +3,6 @@
 namespace MerchantPortal\ContractConfiguration;
 
 use App\Models\Workspace;
-use App\Traits\BelongsToWorkspace;
 use Carbon\Carbon;
 use Commission\CommissionRate;
 use Commission\Money as CommissionMoney;
@@ -17,7 +16,7 @@ use MerchantPortal\DateRange;
 
 final class AffiliateContract extends Model
 {
-    use BelongsToWorkspace, HasFactory;
+    use HasFactory;
 
     protected $table = 'affiliate_contracts';
 

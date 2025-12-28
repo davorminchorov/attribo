@@ -4,7 +4,6 @@ namespace AffiliatePortal;
 
 use App\Models\User;
 use App\Models\Workspace;
-use App\Traits\BelongsToWorkspace;
 use Attribution\OrderAttribution;
 use Database\Factories\AffiliateFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,7 +17,7 @@ use MerchantPortal\PromoCodeManagement\PromoCode;
 final class Affiliate extends Model
 {
     /** @use HasFactory<AffiliateFactory> */
-    use BelongsToWorkspace, HasFactory;
+    use HasFactory;
 
     protected static function newFactory()
     {

@@ -3,7 +3,6 @@
 namespace Attribution;
 
 use App\Models\Workspace;
-use App\Traits\BelongsToWorkspace;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +12,7 @@ use MerchantPortal\PromoCodeManagement\Campaign;
 final class PromoCode extends Model
 {
     /** @use HasFactory<\Database\Factories\PromoCodeFactory> */
-    use BelongsToWorkspace, HasFactory;
+    use HasFactory;
 
     protected $fillable = [
         'workspace_id',

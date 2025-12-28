@@ -3,7 +3,6 @@
 namespace Commission;
 
 use App\Models\Workspace;
-use App\Traits\BelongsToWorkspace;
 use Database\Factories\CommissionEntryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +13,7 @@ use MerchantPortal\Affiliate;
 final class CommissionEntry extends Model
 {
     /** @use HasFactory<CommissionEntryFactory> */
-    use BelongsToWorkspace, HasFactory;
+    use HasFactory;
 
     /**
      * @var array<int, object>

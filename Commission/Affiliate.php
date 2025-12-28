@@ -4,7 +4,6 @@ namespace Commission;
 
 use App\Models\User;
 use App\Models\Workspace;
-use App\Traits\BelongsToWorkspace;
 use Database\Factories\AffiliateFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final class Affiliate extends Model
 {
     /** @use HasFactory<AffiliateFactory> */
-    use BelongsToWorkspace, HasFactory;
+    use HasFactory;
 
     protected static function newFactory()
     {

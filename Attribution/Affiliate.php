@@ -4,7 +4,6 @@ namespace Attribution;
 
 use App\Models\User;
 use App\Models\Workspace;
-use App\Traits\BelongsToWorkspace;
 use Database\Factories\AffiliateFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +15,7 @@ use MerchantPortal\ContractConfiguration\AffiliateContract;
 final class Affiliate extends Model
 {
     /** @use HasFactory<AffiliateFactory> */
-    use BelongsToWorkspace, HasFactory;
+    use HasFactory;
 
     protected static function newFactory()
     {

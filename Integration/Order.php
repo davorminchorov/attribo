@@ -3,7 +3,6 @@
 namespace Integration;
 
 use App\Models\Workspace;
-use App\Traits\BelongsToWorkspace;
 use Attribution\AttributionMethod;
 use Attribution\Events\OrderAttributed;
 use Attribution\OrderAttribution;
@@ -24,7 +23,7 @@ use MerchantPortal\ContractConfiguration\AffiliateContract;
 final class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
-    use BelongsToWorkspace, HasFactory;
+    use HasFactory;
 
     /**
      * @var array<int, object>

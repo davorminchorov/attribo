@@ -18,7 +18,7 @@ class PromoCodeController extends Controller
     {
         $this->authorize('viewAny', PromoCode::class);
 
-        $promoCodes = PromoCode::all();
+        $promoCodes = PromoCode::where('workspace_id', $request->user()->workspace_id)->get();
 
         return response()->json($promoCodes);
     }
@@ -30,7 +30,10 @@ class PromoCodeController extends Controller
     {
         $this->authorize('create', PromoCode::class);
 
-        $promoCode = PromoCode::create($request->validated());
+        $promoCode = PromoCode::create([
+            ...$request->validated(),
+            'workspace_id' => $request->user()->workspace_id,
+        ]);
 
         return response()->json($promoCode, 201);
     }
