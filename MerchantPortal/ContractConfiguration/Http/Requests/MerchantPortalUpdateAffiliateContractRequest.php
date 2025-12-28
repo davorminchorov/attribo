@@ -1,12 +1,11 @@
 <?php
 
-namespace ContractConfiguration\Http\Requests;
+namespace MerchantPortal\ContractConfiguration\Http\Requests;
 
-use ContractConfiguration\Models\MerchantPortalAffiliateContract;
+use MerchantPortal\ContractConfiguration\Models\MerchantPortalAffiliateContract;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
-class MerchantPortalStoreAffiliateContractRequest extends FormRequest
+class MerchantPortalUpdateAffiliateContractRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -19,18 +18,15 @@ class MerchantPortalStoreAffiliateContractRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'affiliate_id' => [
-                'required',
-                Rule::exists('affiliates', 'id')->where('workspace_id', $this->user()->workspace_id),
-            ],
             'status' => [
-                'required',
+                'sometimes',
                 'string',
                 function (string $attribute, mixed $value, \Closure $fail) {
                     if ($value === 'active') {
                         $exists = MerchantPortalAffiliateContract::query()
-                            ->where('affiliate_id', $this->affiliate_id)
+                            ->where('affiliate_id', $this->route('affiliate_contract')->affiliate_id)
                             ->where('status', 'active')
+                            ->where('id', '!=', $this->route('affiliate_contract')->id)
                             ->exists();
 
                         if ($exists) {
@@ -39,9 +35,10 @@ class MerchantPortalStoreAffiliateContractRequest extends FormRequest
                     }
                 },
             ],
-            'commission_type' => ['required', 'string'],
-            'config' => ['required', 'array'],
-            'starts_at' => ['required', 'date'],
+            'commission_type' => ['sometimes', 'string'],
+            'config' => ['sometimes', 'array'],
+            'starts_at' => ['sometimes', 'date'],
+            'ends_at' => ['sometimes', 'nullable', 'date'],
         ];
     }
 }

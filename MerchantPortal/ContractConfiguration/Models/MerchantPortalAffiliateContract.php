@@ -1,6 +1,6 @@
 <?php
 
-namespace ContractConfiguration\Models;
+namespace MerchantPortal\ContractConfiguration\Models;
 
 use App\Models\Affiliate;
 use App\Models\Workspace;
@@ -46,6 +46,6 @@ class MerchantPortalAffiliateContract extends Model
 
     protected static function newFactory()
     {
-        return \ContractConfiguration\Factories\MerchantPortalAffiliateContractFactory::new();
+        return \MerchantPortal\ContractConfiguration\Factories\MerchantPortalAffiliateContractFactory::new();
     }
 }

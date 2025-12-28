@@ -1,11 +1,11 @@
 <?php
 
-namespace ContractConfiguration\Http\Controllers;
+namespace MerchantPortal\ContractConfiguration\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use ContractConfiguration\Http\Requests\MerchantPortalStoreAffiliateContractRequest;
-use ContractConfiguration\Http\Requests\MerchantPortalUpdateAffiliateContractRequest;
-use ContractConfiguration\Models\MerchantPortalAffiliateContract;
+use MerchantPortal\ContractConfiguration\Http\Requests\MerchantPortalStoreAffiliateContractRequest;
+use MerchantPortal\ContractConfiguration\Http\Requests\MerchantPortalUpdateAffiliateContractRequest;
+use MerchantPortal\ContractConfiguration\Models\MerchantPortalAffiliateContract;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

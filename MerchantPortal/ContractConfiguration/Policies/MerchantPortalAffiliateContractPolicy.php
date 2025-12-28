@@ -1,9 +1,9 @@
 <?php
 
-namespace ContractConfiguration\Policies;
+namespace MerchantPortal\ContractConfiguration\Policies;
 
 use App\Models\User;
-use ContractConfiguration\Models\MerchantPortalAffiliateContract;
+use MerchantPortal\ContractConfiguration\Models\MerchantPortalAffiliateContract;
 
 class MerchantPortalAffiliateContractPolicy
 {
