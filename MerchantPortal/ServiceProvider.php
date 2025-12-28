@@ -33,6 +33,6 @@ class ServiceProvider extends BaseServiceProvider
     {
         Route::prefix('api')
             ->middleware(['api', 'auth:sanctum'])
-            ->group(__DIR__ . '/routes.php');
+            ->group(__DIR__.'/routes.php');
     }
 }

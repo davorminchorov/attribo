@@ -2,17 +2,15 @@
 
 namespace Attribution;
 
-use App\Models\Affiliate;
-use App\Models\Order;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use MerchantPortal\PromoCodeManagement\PromoCode;
 
 class AttributionService
 {
     /**
      * Attempt to attribute an order to an affiliate based on its promo code.
      */
-    public function attributeOrder(Order $order): ?OrderAttribution
+    public function attributeOrder(Model $order): ?OrderAttribution
     {
         if ($order->attribution_status !== 'unattributed' || ! $order->promo_code_text) {
             return null;
@@ -47,7 +45,7 @@ class AttributionService
     /**
      * Manually attribute an order to an affiliate.
      */
-    public function manuallyAttributeOrder(Order $order, Affiliate $affiliate, ?PromoCode $promoCode = null): OrderAttribution
+    public function manuallyAttributeOrder(Model $order, Affiliate $affiliate, ?PromoCode $promoCode = null): OrderAttribution
     {
         return DB::transaction(function () use ($order, $affiliate, $promoCode) {
             // Remove existing attribution if any (though typically it should be unattributed)

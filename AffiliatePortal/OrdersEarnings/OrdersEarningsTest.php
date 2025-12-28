@@ -2,9 +2,9 @@
 
 namespace AffiliatePortal\OrdersEarnings;
 
-use App\Models\Affiliate;
-use App\Models\CommissionEntry;
-use App\Models\Order;
+use AffiliatePortal\Affiliate;
+use AffiliatePortal\CommissionEntry;
+use AffiliatePortal\Order;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;

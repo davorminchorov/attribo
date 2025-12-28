@@ -2,10 +2,10 @@
 
 namespace MerchantPortal\ContractConfiguration;
 
-use App\Models\Affiliate;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use MerchantPortal\Affiliate;
 use Tests\TestCase;
 
 class AffiliateContractTest extends TestCase

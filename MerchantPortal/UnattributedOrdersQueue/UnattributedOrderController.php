@@ -3,13 +3,13 @@
 namespace MerchantPortal\UnattributedOrdersQueue;
 
 use App\Http\Controllers\Controller;
-use App\Models\Affiliate;
-use App\Models\Order;
-use App\Services\CommissionService;
 use Attribution\AttributionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use MerchantPortal\Affiliate;
+use MerchantPortal\CommissionService;
+use MerchantPortal\Order;
 use MerchantPortal\PromoCodeManagement\PromoCode;
 
 class UnattributedOrderController extends Controller

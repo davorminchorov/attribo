@@ -2,8 +2,8 @@
 
 namespace AffiliatePortal\MyCodes;
 
+use AffiliatePortal\Affiliate;
 use App\Http\Controllers\Controller;
-use App\Models\Affiliate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use MerchantPortal\PromoCodeManagement\PromoCode;

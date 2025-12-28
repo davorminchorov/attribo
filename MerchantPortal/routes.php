@@ -2,10 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use MerchantPortal\ContractConfiguration\AffiliateContractController;
-use MerchantPortal\PromoCodeManagement\PromoCodeController;
-use MerchantPortal\UnattributedOrdersQueue\UnattributedOrderController;
 use MerchantPortal\NeedsReviewQueue\NeedsReviewOrderController;
+use MerchantPortal\PromoCodeManagement\PromoCodeController;
 use MerchantPortal\Reporting\ReportingController;
+use MerchantPortal\UnattributedOrdersQueue\UnattributedOrderController;
 
 Route::apiResource('affiliate-contracts', AffiliateContractController::class);
 Route::apiResource('promo-codes', PromoCodeController::class);

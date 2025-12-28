@@ -2,12 +2,9 @@
 
 namespace Attribution;
 
-use App\Models\Affiliate;
-use App\Models\Order;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use MerchantPortal\PromoCodeManagement\PromoCode;
 
 class OrderAttribution extends Model
 {
@@ -31,7 +28,7 @@ class OrderAttribution extends Model
 
     public function order(): BelongsTo
     {
-        return $this->belongsTo(Order::class);
+        return $this->belongsTo(\App\Models\Order::class);
     }
 
     public function promoCode(): BelongsTo

@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\Affiliate;
-use App\Models\CommissionEntry;
-use App\Models\Order;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Integration\CommissionEntry;
+use Integration\Order;
+use MerchantPortal\Affiliate;
 use MerchantPortal\ContractConfiguration\AffiliateContract;
 use MerchantPortal\PromoCodeManagement\PromoCode;
 use Tests\TestCase;

@@ -2,9 +2,9 @@
 
 namespace MerchantPortal\ContractConfiguration;
 
-use App\Models\Affiliate;
 use App\Models\Workspace;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use MerchantPortal\Affiliate;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<AffiliateContract>

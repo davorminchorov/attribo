@@ -4,7 +4,7 @@ namespace Integration\PromoCodeValidation;
 
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use MerchantPortal\PromoCodeManagement\PromoCode;
+use Integration\PromoCode;
 use Tests\TestCase;
 
 class PromoCodeValidationTest extends TestCase
@@ -12,6 +12,7 @@ class PromoCodeValidationTest extends TestCase
     use RefreshDatabase;
 
     private Workspace $workspace;
+
     private string $secretKey;
 
     protected function setUp(): void

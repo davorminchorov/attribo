@@ -2,7 +2,6 @@
 
 namespace AffiliatePortal;
 
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider as BaseServiceProvider;
 
@@ -28,6 +27,6 @@ class ServiceProvider extends BaseServiceProvider
     {
         Route::prefix('api/affiliate')
             ->middleware(['api', 'auth:sanctum'])
-            ->group(__DIR__ . '/routes.php');
+            ->group(__DIR__.'/routes.php');
     }
 }

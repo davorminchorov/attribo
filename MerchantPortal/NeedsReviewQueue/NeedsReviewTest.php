@@ -2,10 +2,10 @@
 
 namespace MerchantPortal\NeedsReviewQueue;
 
-use App\Models\Order;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use MerchantPortal\Order;
 use Tests\TestCase;
 
 class NeedsReviewTest extends TestCase
@@ -13,6 +13,7 @@ class NeedsReviewTest extends TestCase
     use RefreshDatabase;
 
     protected Workspace $workspace;
+
     protected User $user;
 
     protected function setUp(): void

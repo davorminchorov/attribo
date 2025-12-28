@@ -2,7 +2,6 @@
 
 namespace Integration;
 
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider as BaseServiceProvider;
 
@@ -28,6 +27,6 @@ class ServiceProvider extends BaseServiceProvider
     {
         Route::prefix('api/integrations')
             ->middleware(['api', 'auth.workspace'])
-            ->group(__DIR__ . '/routes.php');
+            ->group(__DIR__.'/routes.php');
     }
 }

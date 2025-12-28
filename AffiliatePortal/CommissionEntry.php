@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Models;
+namespace AffiliatePortal;
 
+use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,11 @@ class CommissionEntry extends Model
 {
     /** @use HasFactory<\Database\Factories\CommissionEntryFactory> */
     use BelongsToWorkspace, HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\CommissionEntryFactory::new();
+    }
 
     protected $fillable = [
         'workspace_id',

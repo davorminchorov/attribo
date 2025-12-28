@@ -2,7 +2,7 @@
 
 namespace AffiliatePortal\MyCodes;
 
-use App\Models\Affiliate;
+use AffiliatePortal\Affiliate;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;

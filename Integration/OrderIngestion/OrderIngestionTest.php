@@ -2,9 +2,9 @@
 
 namespace Integration\OrderIngestion;
 
-use App\Models\Order;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Integration\Order;
 use Tests\TestCase;
 
 class OrderIngestionTest extends TestCase
@@ -12,6 +12,7 @@ class OrderIngestionTest extends TestCase
     use RefreshDatabase;
 
     private Workspace $workspace;
+
     private string $secretKey;
 
     protected function setUp(): void

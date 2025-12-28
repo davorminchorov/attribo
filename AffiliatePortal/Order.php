@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Models;
+namespace AffiliatePortal;
 
+use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
 use Attribution\OrderAttribution;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,11 @@ class Order extends Model
 {
     /** @use HasFactory<\Database\Factories\OrderFactory> */
     use BelongsToWorkspace, HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\OrderFactory::new();
+    }
 
     protected $fillable = [
         'workspace_id',

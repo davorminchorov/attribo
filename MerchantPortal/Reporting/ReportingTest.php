@@ -2,14 +2,14 @@
 
 namespace MerchantPortal\Reporting;
 
-use App\Models\Affiliate;
-use App\Models\CommissionEntry;
-use App\Models\Order;
 use App\Models\User;
 use App\Models\Workspace;
 use Attribution\OrderAttribution;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use MerchantPortal\Affiliate;
+use MerchantPortal\CommissionEntry;
+use MerchantPortal\Order;
 use MerchantPortal\PromoCodeManagement\PromoCode;
 use Tests\TestCase;
 
@@ -18,6 +18,7 @@ class ReportingTest extends TestCase
     use RefreshDatabase;
 
     private Workspace $workspace;
+
     private User $merchantUser;
 
     protected function setUp(): void

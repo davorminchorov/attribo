@@ -1,19 +1,26 @@
 <?php
 
-namespace App\Models;
+namespace Attribution;
 
+use App\Models\User;
+use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
-use Attribution\OrderAttribution;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use MerchantPortal\ContractConfiguration\AffiliateContract;
 
 class Affiliate extends Model
 {
     /** @use HasFactory<\Database\Factories\AffiliateFactory> */
     use BelongsToWorkspace, HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\AffiliateFactory::new();
+    }
 
     protected $fillable = [
         'workspace_id',

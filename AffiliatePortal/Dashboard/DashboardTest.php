@@ -2,8 +2,8 @@
 
 namespace AffiliatePortal\Dashboard;
 
-use App\Models\Affiliate;
-use App\Models\CommissionEntry;
+use AffiliatePortal\Affiliate;
+use AffiliatePortal\CommissionEntry;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;

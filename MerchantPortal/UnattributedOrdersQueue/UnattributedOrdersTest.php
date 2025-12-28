@@ -2,12 +2,12 @@
 
 namespace MerchantPortal\UnattributedOrdersQueue;
 
-use App\Models\Affiliate;
-use App\Models\Order;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use MerchantPortal\Affiliate;
 use MerchantPortal\ContractConfiguration\AffiliateContract;
+use MerchantPortal\Order;
 use MerchantPortal\PromoCodeManagement\PromoCode;
 use Tests\TestCase;
 
@@ -16,6 +16,7 @@ class UnattributedOrdersTest extends TestCase
     use RefreshDatabase;
 
     protected Workspace $workspace;
+
     protected User $user;
 
     protected function setUp(): void

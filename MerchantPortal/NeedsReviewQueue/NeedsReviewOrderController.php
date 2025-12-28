@@ -3,11 +3,11 @@
 namespace MerchantPortal\NeedsReviewQueue;
 
 use App\Http\Controllers\Controller;
-use App\Models\Order;
-use App\Services\CommissionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use MerchantPortal\CommissionService;
+use MerchantPortal\Order;
 
 class NeedsReviewOrderController extends Controller
 {

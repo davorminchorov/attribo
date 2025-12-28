@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Workspace;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use MerchantPortal\PromoCodeManagement\PromoCode;
+use Integration\PromoCode;
 
 class PromoCodeController extends Controller
 {

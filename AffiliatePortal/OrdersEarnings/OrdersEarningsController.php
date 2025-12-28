@@ -2,9 +2,9 @@
 
 namespace AffiliatePortal\OrdersEarnings;
 
+use AffiliatePortal\Affiliate;
+use AffiliatePortal\CommissionEntry;
 use App\Http\Controllers\Controller;
-use App\Models\Affiliate;
-use App\Models\CommissionEntry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

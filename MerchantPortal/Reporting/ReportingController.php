@@ -3,11 +3,11 @@
 namespace MerchantPortal\Reporting;
 
 use App\Http\Controllers\Controller;
-use App\Models\Affiliate;
-use App\Models\CommissionEntry;
-use App\Models\Order;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use MerchantPortal\Affiliate;
+use MerchantPortal\CommissionEntry;
+use MerchantPortal\Order;
 use MerchantPortal\PromoCodeManagement\PromoCode;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 

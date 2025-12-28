@@ -3,11 +3,11 @@
 namespace Integration\OrderIngestion;
 
 use App\Http\Controllers\Controller;
-use App\Models\Order;
 use App\Models\Workspace;
-use App\Services\CommissionService;
 use Attribution\AttributionService;
 use Illuminate\Http\JsonResponse;
+use Integration\CommissionService;
+use Integration\Order;
 
 class OrderController extends Controller
 {

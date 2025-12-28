@@ -1,9 +1,7 @@
 <?php
 
-namespace App\Services;
+namespace MerchantPortal;
 
-use App\Models\CommissionEntry;
-use App\Models\Order;
 use Attribution\OrderAttribution;
 use Exception;
 use Illuminate\Support\Facades\DB;

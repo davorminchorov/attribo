@@ -2,8 +2,8 @@
 
 namespace MerchantPortal\PromoCodeManagement;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\Workspace;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<Campaign>
