@@ -45,6 +45,65 @@ This application is a Laravel application and its main Laravel ecosystems packag
 - You must only create documentation files if explicitly requested by the user.
 
 
+=== project code conventions ===
+
+## Architecture & Code Style
+
+This project follows strict architectural principles to maintain code quality, testability, and maintainability.
+
+### Class Design
+- **DO NOT USE TRAITS** - Avoid using traits at all costs. Prefer composition over trait-based code reuse.
+- **DO NOT USE INHERITANCE** - Classes should not extend other classes (except framework base classes when required). Use composition and interfaces instead.
+- **ALL CLASSES ARE FINAL AND READONLY** - Every class should be declared as `final` and `readonly` by default to enforce immutability and prevent inheritance.
+- **IMMUTABILITY BY DEFAULT** - All objects should be immutable. Use readonly properties and avoid setter methods.
+
+### Type Safety & Data Structures
+- **DO NOT USE ARRAYS, USE DTOs INSTEAD** - Never pass arrays for data structures. Always use Data Transfer Objects (DTOs) or Value Objects with proper type hints.
+- **USE INTERFACES / CONTRACTS** - Always code against interfaces rather than concrete implementations. Define contracts for all dependencies.
+
+### Dependency Management
+- **DO NOT USE LARAVEL HELPERS OR FACADES** - Only dependency injection is allowed. Inject services through constructors instead of using static helpers or facades.
+- **DEPENDENCY INJECTION ONLY** - All dependencies must be injected through the constructor using interface type hints.
+
+### Architecture Patterns
+- **USE CQRS (Command Query Responsibility Segregation)** - Separate write operations (commands) from read operations (queries). Use dedicated write models and read models with their own repositories.
+- **VERTICAL SLICE ARCHITECTURE** - Every vertical slice will have its own code and it shouldn't be using dependencies from other slices. Keep features isolated and self-contained.
+- **AVOID UNIFIED DATA MODELS** - Do not try to use too many Eloquent relationships. Avoid creating god models with dozens of relationships. Each slice can have its own view of the data.
+- **BUSINESS LOGIC PLACEMENT** - Do not put business logic in command handlers or event listeners. Always use aggregates or value objects for business logic. Handlers should orchestrate, not implement business rules.
+
+<code-snippet name="Valid Final Readonly DTO Example" lang="php">
+final readonly class CreateOrderDTO
+{
+    public function __construct(
+        public string $merchantId,
+        public string $affiliateCode,
+        public Money $amount,
+        public OrderStatus $status,
+    ) {}
+}
+</code-snippet>
+
+<code-snippet name="Valid Interface-based Dependency Injection" lang="php">
+final readonly class ProcessOrderHandler
+{
+    public function __construct(
+        private OrderRepositoryInterface $orderRepository,
+        private PaymentGatewayInterface $paymentGateway,
+        private EventDispatcherInterface $eventDispatcher,
+    ) {}
+
+    public function handle(ProcessOrderCommand $command): void
+    {
+        // Orchestration only - delegate to aggregates for business logic
+        $order = $this->orderRepository->findById($command->orderId);
+        $order->process($command->paymentMethod); // Business logic in aggregate
+        $this->orderRepository->save($order);
+        $this->eventDispatcher->dispatch($order->releaseEvents());
+    }
+}
+</code-snippet>
+
+
 === boost rules ===
 
 ## Laravel Boost
