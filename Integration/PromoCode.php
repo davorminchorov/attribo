@@ -45,4 +45,9 @@ class PromoCode extends Model
     }
 
     protected $table = 'promo_codes';
+
+    protected static function newFactory()
+    {
+        return \MerchantPortal\PromoCodeManagement\PromoCodeFactory::new();
+    }
 }
