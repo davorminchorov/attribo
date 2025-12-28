@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Integration\Order;
 use Integration\OrderTotals;
 
-class IngestOrderHandler
+final readonly class IngestOrderHandler
 {
     use DispatchesDomainEvents;
 

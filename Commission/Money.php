@@ -4,7 +4,7 @@ namespace Commission;
 
 use InvalidArgumentException;
 
-readonly class Money
+final readonly class Money
 {
     public function __construct(private int $denars)
     {

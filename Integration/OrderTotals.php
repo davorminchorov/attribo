@@ -2,7 +2,7 @@
 
 namespace Integration;
 
-readonly class OrderTotals
+final readonly class OrderTotals
 {
     public function __construct(
         public Money $subtotal,

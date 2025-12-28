@@ -6,7 +6,7 @@ use App\Bus\DispatchesDomainEvents;
 use Illuminate\Support\Facades\DB;
 use Integration\Order;
 
-class RecordRefundAdjustmentHandler
+final readonly class RecordRefundAdjustmentHandler
 {
     use DispatchesDomainEvents;
 

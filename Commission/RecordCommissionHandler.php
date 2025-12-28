@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Integration\Order;
 use MerchantPortal\ContractConfiguration\AffiliateContract;
 
-class RecordCommissionHandler
+final readonly class RecordCommissionHandler
 {
     use DispatchesDomainEvents;
 

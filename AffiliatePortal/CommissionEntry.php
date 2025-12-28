@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class CommissionEntry extends Model
+final class CommissionEntry extends Model
 {
     /** @use HasFactory<CommissionEntryFactory> */
     use BelongsToWorkspace, HasFactory;

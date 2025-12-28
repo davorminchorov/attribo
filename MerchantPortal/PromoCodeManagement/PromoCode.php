@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class PromoCode extends Model
+final class PromoCode extends Model
 {
     /** @use HasFactory<\Database\Factories\PromoCodeFactory> */
     use BelongsToWorkspace, HasFactory;

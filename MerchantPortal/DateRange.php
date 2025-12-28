@@ -5,7 +5,7 @@ namespace MerchantPortal;
 use Carbon\Carbon;
 use InvalidArgumentException;
 
-readonly class DateRange
+final readonly class DateRange
 {
     public function __construct(
         public Carbon $startsAt,

@@ -7,7 +7,7 @@ use Commission\CommissionEntry;
 use Illuminate\Support\Facades\DB;
 use Integration\Order;
 
-class ProcessRefundHandler
+final readonly class ProcessRefundHandler
 {
     use DispatchesDomainEvents;
 

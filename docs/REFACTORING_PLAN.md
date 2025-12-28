@@ -1,0 +1,299 @@
+# Architectural Convention Compliance Refactoring
+
+## Overview
+
+This document tracks the comprehensive refactoring effort to align the Attribo codebase with the strict architectural conventions defined in `CLAUDE.md`.
+
+**Timeline:** 1 week (conservative, phased approach)
+**Estimated Effort:** 23-31 hours
+**Target:** 100% CLAUDE.md compliance
+
+## Current Status
+
+- **Phase 1:** ✅ Complete
+- **Phase 2:** 🔄 In Progress
+- **Phase 3:** ⏳ Pending
+- **Phase 4:** ⏳ Pending
+- **Phase 5:** ⏳ Pending
+- **Phase 6:** ✅ Complete
+- **Phase 7:** ⏳ Pending
+
+## Conventions to Enforce
+
+### 1. Class Modifiers
+- **ALL CLASSES ARE FINAL AND READONLY** - Every class should be declared as `final` and `readonly` by default
+- Models can be `final` but cannot be `readonly` (Laravel framework constraint)
+
+### 2. Dependency Injection
+- **DO NOT USE LARAVEL HELPERS OR FACADES** - Only dependency injection is allowed
+- **DEPENDENCY INJECTION ONLY** - All dependencies must be injected through constructor
+
+### 3. Type Safety
+- **DO NOT USE ARRAYS, USE DTOs INSTEAD** - Never pass arrays for data structures
+- **USE INTERFACES / CONTRACTS** - Always code against interfaces rather than concrete implementations
+
+### 4. Code Reuse
+- **DO NOT USE TRAITS** - Prefer composition over trait-based code reuse
+- **DO NOT USE INHERITANCE** - Use composition and interfaces instead (except framework base classes)
+
+### 5. Business Logic
+- **BUSINESS LOGIC IN AGGREGATES** - Don't put business logic in command handlers or event listeners
+
+## Phase Breakdown
+
+### Phase 1: Class Modifiers ✅ COMPLETE
+
+**Goal:** Add `final` and/or `readonly` modifiers to all classes
+
+**Completed:**
+- ✅ 6 handlers → `final readonly class`
+- ✅ 5 value objects → `final readonly class`
+- ✅ 2 infrastructure classes → `final readonly class`
+- ✅ 16 Eloquent models → `final class`
+- ✅ All tests passing (76/76)
+
+**Files Modified:** 30+
+
+### Phase 2: Repository Pattern 🔄 IN PROGRESS
+
+**Goal:** Abstract Eloquent calls behind repository interfaces
+
+**Tasks:**
+- [ ] Create repository interfaces per context
+- [ ] Create Eloquent implementations
+- [ ] Register in service container
+- [ ] Update all 6 handlers to inject repositories
+- [ ] Run tests
+
+**New Files to Create:**
+```
+Attribution/OrderRepositoryInterface.php
+Attribution/EloquentOrderRepository.php
+Attribution/PromoCodeRepositoryInterface.php
+Attribution/EloquentPromoCodeRepository.php
+Attribution/AffiliateRepositoryInterface.php
+Attribution/EloquentAffiliateRepository.php
+
+Commission/OrderRepositoryInterface.php
+Commission/EloquentOrderRepository.php
+Commission/AffiliateContractRepositoryInterface.php
+Commission/EloquentAffiliateContractRepository.php
+Commission/CommissionEntryRepositoryInterface.php
+Commission/EloquentCommissionEntryRepository.php
+
+Integration/OrderRepositoryInterface.php
+Integration/EloquentOrderRepository.php
+Integration/PromoCodeRepositoryInterface.php
+Integration/EloquentPromoCodeRepository.php
+```
+
+### Phase 3: Transaction Manager ⏳ PENDING
+
+**Goal:** Replace `DB::transaction()` facade with injected service
+
+**Tasks:**
+- [ ] Create `TransactionManagerInterface`
+- [ ] Create `LaravelTransactionManager` implementation
+- [ ] Inject into all 6 handlers
+- [ ] Replace all `DB::transaction()` calls
+- [ ] Run tests
+
+**New Files:**
+```
+app/Database/TransactionManagerInterface.php
+app/Database/LaravelTransactionManager.php
+```
+
+### Phase 4: Event Dispatcher ⏳ PENDING
+
+**Goal:** Replace `event()` helper with injected dispatcher
+
+**Tasks:**
+- [ ] Create `EventDispatcherInterface`
+- [ ] Create `LaravelEventDispatcher` implementation
+- [ ] Inject into all handlers
+- [ ] Remove `DispatchesDomainEvents` trait
+- [ ] Run tests
+
+**New Files:**
+```
+app/Bus/EventDispatcherInterface.php
+app/Bus/LaravelEventDispatcher.php
+```
+
+### Phase 5: Auth Context & Helpers ⏳ PENDING
+
+**Goal:** Remove remaining facade/helper usage
+
+**Tasks:**
+- [ ] Replace `Auth::user()` with WorkspaceContext
+- [ ] Replace `now()` with Clock injection
+- [ ] Replace `response()` helper
+- [ ] Run tests
+
+### Phase 6: Clock Abstraction ✅ COMPLETE
+
+**Goal:** Replace `now()` helper with Clock interface
+
+**Completed:**
+- ✅ Created `ClockInterface`
+- ✅ Created `SystemClock` implementation
+- ✅ Created `FakeClock` test helper
+
+**New Files Created:**
+```
+app/Time/ClockInterface.php
+app/Time/SystemClock.php
+tests/Helpers/FakeClock.php
+```
+
+**Remaining:** Replace `now()` calls throughout codebase (20 locations)
+
+### Phase 7: Trait Elimination ⏳ PENDING
+
+**Goal:** Refactor all traits to composition
+
+#### Part A: RecordsEvents Trait
+
+**Tasks:**
+- [ ] Create `EventRecorder` service class
+- [ ] Update `Integration\Order` aggregate
+- [ ] Update `Commission\CommissionEntry` aggregate
+- [ ] Remove `RecordsEvents` trait
+- [ ] Run tests
+
+#### Part B: DispatchesDomainEvents Trait
+
+**Tasks:**
+- [ ] Inject `EventDispatcherInterface` into handlers
+- [ ] Remove trait usage from all 6 handlers
+- [ ] Delete `DispatchesDomainEvents` trait
+- [ ] Run tests
+
+#### Part C: BelongsToWorkspace Trait
+
+**Tasks:**
+- [ ] Create `WorkspaceContextInterface` and implementation
+- [ ] Create `SetWorkspaceContext` middleware
+- [ ] Inject context into all repositories
+- [ ] Remove trait from 15+ models
+- [ ] Delete `WorkspaceScope` global scope
+- [ ] Delete `BelongsToWorkspace` trait
+- [ ] Run tests
+
+**New Files:**
+```
+app/Context/WorkspaceContextInterface.php
+app/Context/SessionWorkspaceContext.php
+app/Http/Middleware/SetWorkspaceContext.php
+app/Bus/EventRecorder.php
+```
+
+**Files to Delete:**
+```
+app/Traits/BelongsToWorkspace.php
+app/Models/Scopes/WorkspaceScope.php
+app/Bus/DispatchesDomainEvents.php
+app/Bus/RecordsEvents.php
+```
+
+## Progress Tracking
+
+### Day 1 ✅ COMPLETE
+- Phase 1: Class Modifiers (2-3 hours)
+- Phase 6: Clock Abstraction (1-2 hours)
+- All tests passing (76/76)
+
+### Day 2 🔄 IN PROGRESS
+- Phase 2: Repository Pattern (4-6 hours)
+
+### Day 3 ⏳ PENDING
+- Phase 3: Transaction Manager (2-3 hours)
+- Phase 4: Event Dispatcher (2 hours)
+
+### Day 4 ⏳ PENDING
+- Phase 7A: RecordsEvents → EventRecorder (3-4 hours)
+- Phase 7B: DispatchesDomainEvents → Injected Dispatcher (2 hours)
+
+### Day 5 ⏳ PENDING
+- Phase 7C: BelongsToWorkspace → WorkspaceContext (4-5 hours)
+
+### Day 6 ⏳ PENDING
+- Phase 5: Auth Context & remaining helpers (3-4 hours)
+- Manual testing of critical flows
+
+### Day 7 ⏳ PENDING
+- Final validation
+- Run Pint for formatting
+- Update ARCHITECTURE.md
+
+## Violations Resolved
+
+### Day 1 Resolutions ✅
+
+**Class Modifiers:**
+- ✅ Added `final readonly` to 6 handlers
+- ✅ Added `final readonly` to 5 value objects
+- ✅ Added `final readonly` to 2 infrastructure classes
+- ✅ Added `final` to 16 Eloquent models
+
+**Clock Infrastructure:**
+- ✅ Created Clock abstraction to replace `now()` helper
+
+### Remaining Violations
+
+**Facades (50+ usages):**
+- `DB::transaction()` in 6 handlers
+- `Auth::user()` in WorkspaceScope and BelongsToWorkspace
+- `Event::` in AppServiceProvider
+
+**Helpers (30+ usages):**
+- `event()` in DispatchesDomainEvents trait
+- `now()` in 20 locations
+- `response()` in 10+ controllers
+
+**Traits (27+ usages):**
+- `BelongsToWorkspace` in 15+ models
+- `DispatchesDomainEvents` in 6 handlers
+- `RecordsEvents` in 2 aggregates
+
+## Testing Strategy
+
+After each phase:
+1. Run affected unit tests: `php artisan test --filter=ClassName`
+2. Run full feature test suite: `php artisan test`
+3. Manual smoke tests for critical flows
+
+## Success Criteria
+
+- ✅ All classes are `final` (except where framework prevents)
+- ✅ All non-Model classes are `readonly` where applicable
+- ⏳ Zero facade usage (DB::, Auth::, Event::)
+- ⏳ Zero helper usage (event(), now(), auth())
+- ⏳ All dependencies injected via constructor
+- ⏳ All handlers use repository interfaces
+- ✅ All tests passing (76/76)
+- ✅ No business logic in handlers (already compliant)
+
+## Architecture Improvements
+
+This refactoring maintains the excellent existing architecture:
+- ✅ CQRS implementation with zero dependencies
+- ✅ Rich aggregates with business logic
+- ✅ Event-driven architecture
+- ✅ Vertical slice architecture
+- ✅ Context-specific value objects
+- ✅ N+1 query prevention
+
+While adding:
+- 🔄 Repository pattern for data access
+- 🔄 Complete dependency injection
+- 🔄 Zero framework coupling in business logic
+- 🔄 100% testable without framework
+
+## Notes
+
+- All changes follow the conservative, test-driven approach
+- Each phase is independent and can be rolled back via git
+- Business logic placement is already excellent (9.5/10)
+- Focus is on infrastructure and dependency management

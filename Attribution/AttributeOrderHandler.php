@@ -6,7 +6,7 @@ use App\Bus\DispatchesDomainEvents;
 use Illuminate\Support\Facades\DB;
 use Integration\Order;
 
-class AttributeOrderHandler
+final readonly class AttributeOrderHandler
 {
     use DispatchesDomainEvents;
 

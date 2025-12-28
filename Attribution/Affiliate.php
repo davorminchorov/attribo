@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use MerchantPortal\ContractConfiguration\AffiliateContract;
 
-class Affiliate extends Model
+final class Affiliate extends Model
 {
     /** @use HasFactory<AffiliateFactory> */
     use BelongsToWorkspace, HasFactory;

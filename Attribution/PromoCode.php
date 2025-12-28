@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use MerchantPortal\PromoCodeManagement\Campaign;
 
-class PromoCode extends Model
+final class PromoCode extends Model
 {
     /** @use HasFactory<\Database\Factories\PromoCodeFactory> */
     use BelongsToWorkspace, HasFactory;

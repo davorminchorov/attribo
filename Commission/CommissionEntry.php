@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Integration\Order;
 use MerchantPortal\Affiliate;
 
-class CommissionEntry extends Model
+final class CommissionEntry extends Model
 {
     /** @use HasFactory<CommissionEntryFactory> */
     use BelongsToWorkspace, HasFactory, RecordsEvents;

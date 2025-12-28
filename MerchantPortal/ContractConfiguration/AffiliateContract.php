@@ -15,7 +15,7 @@ use Integration\OrderTotals;
 use MerchantPortal\Affiliate;
 use MerchantPortal\DateRange;
 
-class AffiliateContract extends Model
+final class AffiliateContract extends Model
 {
     use BelongsToWorkspace, HasFactory;
 

@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use MerchantPortal\ContractConfiguration\AffiliateContract;
 use MerchantPortal\PromoCodeManagement\PromoCode;
 
-class Affiliate extends Model
+final class Affiliate extends Model
 {
     /** @use HasFactory<AffiliateFactory> */
     use BelongsToWorkspace, HasFactory;

@@ -4,7 +4,7 @@ namespace Commission;
 
 use InvalidArgumentException;
 
-readonly class CommissionRate
+final readonly class CommissionRate
 {
     private function __construct(
         private CommissionType $type,

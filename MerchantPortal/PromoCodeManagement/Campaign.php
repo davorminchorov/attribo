@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Campaign extends Model
+final class Campaign extends Model
 {
     /** @use HasFactory<\Database\Factories\CampaignFactory> */
     use BelongsToWorkspace, HasFactory;

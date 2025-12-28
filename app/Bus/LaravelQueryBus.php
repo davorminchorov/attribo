@@ -4,9 +4,9 @@ namespace App\Bus;
 
 use Illuminate\Container\Container;
 
-class LaravelQueryBus implements QueryBus
+final readonly class LaravelQueryBus implements QueryBus
 {
-    public function __construct(private readonly Container $container) {}
+    public function __construct(private Container $container) {}
 
     public function ask(Query $query): mixed
     {

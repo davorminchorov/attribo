@@ -22,7 +22,7 @@ use Integration\Events\OrderMarkedForReview;
 use Integration\Events\OrderRefunded;
 use MerchantPortal\ContractConfiguration\AffiliateContract;
 
-class Order extends Model
+final class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
     use BelongsToWorkspace, HasFactory, RecordsEvents;

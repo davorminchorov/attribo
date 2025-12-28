@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use MerchantPortal\PromoCodeManagement\Campaign;
 use MerchantPortal\PromoCodeManagement\PromoCodeFactory;
 
-class PromoCode extends Model
+final class PromoCode extends Model
 {
     /** @use HasFactory<\Database\Factories\PromoCodeFactory> */
     use BelongsToWorkspace, HasFactory;
