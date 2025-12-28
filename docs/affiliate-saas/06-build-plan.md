@@ -55,15 +55,15 @@
   - Signed integer storage for `amount_denars` ✓
   - Computed "Owed" value via `SUM(amount_denars)` ✓
 
-## Milestone 5 — Ops queues
-- **Unattributed Orders Queue**
-  - Manual resolution UI to link unattributed orders to affiliates/promo codes
-  - Triggering commission calculation upon manual resolution
-- **Needs Review Queue**
-  - Surfacing orders with totals mismatch or invalid refund ratios
-  - Automated "Needs Review" triggers for attributed orders without active contracts at the time of purchase
-- **Manual Adjustments**
-  - Stable idempotency keys for manual resolutions (`manual:resolve:{order_id}`)
+## Milestone 5 — Ops queues ✓
+- **Unattributed Orders Queue** ✓
+  - Manual resolution UI to link unattributed orders to affiliates/promo codes ✓
+  - Triggering commission calculation upon manual resolution ✓
+- **Needs Review Queue** ✓
+  - Surfacing orders with totals mismatch or invalid refund ratios ✓
+  - Automated "Needs Review" triggers for attributed orders without active contracts at the time of purchase ✓
+- **Manual Adjustments** ✓
+  - Stable idempotency keys for manual resolutions (`manual:resolve:{order_id}`) ✓
 
 ## Milestone 6 — Reporting
 - **Merchant Dashboards**

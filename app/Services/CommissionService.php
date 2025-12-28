@@ -17,6 +17,15 @@ class CommissionService
     public function recordCommissionForOrder(Order $order, OrderAttribution $attribution): ?CommissionEntry
     {
         return DB::transaction(function () use ($order, $attribution) {
+            // Check if commission already exists for this order to ensure idempotency
+            $existingCommission = CommissionEntry::where('order_id', $order->id)
+                ->where('type', 'earning')
+                ->first();
+
+            if ($existingCommission) {
+                return $existingCommission;
+            }
+
             $contract = AffiliateContract::withoutGlobalScopes()
                 ->where('affiliate_id', $attribution->affiliate_id)
                 ->where('status', 'active')
@@ -40,7 +49,7 @@ class CommissionService
                 'workspace_id' => $order->workspace_id,
                 'affiliate_id' => $attribution->affiliate_id,
                 'order_id' => $order->id,
-                'external_event_id' => $order->external_event_id,
+                'external_event_id' => $order->external_event_id ?? "manual:resolve:{$order->id}:".now()->timestamp,
                 'type' => 'earning',
                 'reason' => 'order_paid',
                 'amount_denars' => $amountDenars,

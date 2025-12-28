@@ -12,6 +12,14 @@ Route::get('/user', function (Request $request) {
 Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('affiliate-contracts', AffiliateContractController::class);
     Route::apiResource('promo-codes', PromoCodeController::class);
+
+    Route::prefix('ops')->group(function () {
+        Route::get('/unattributed-orders', [\App\Http\Controllers\Ops\UnattributedOrderController::class, 'index']);
+        Route::post('/orders/{order}/resolve-attribution', [\App\Http\Controllers\Ops\UnattributedOrderController::class, 'resolve']);
+
+        Route::get('/needs-review-orders', [\App\Http\Controllers\Ops\NeedsReviewOrderController::class, 'index']);
+        Route::post('/orders/{order}/resolve-review', [\App\Http\Controllers\Ops\NeedsReviewOrderController::class, 'resolve']);
+    });
 });
 
 Route::prefix('integrations')->middleware('auth.workspace')->group(function () {

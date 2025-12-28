@@ -43,4 +43,28 @@ class AttributionService
             return $attribution;
         });
     }
+
+    /**
+     * Manually attribute an order to an affiliate.
+     */
+    public function manuallyAttributeOrder(Order $order, \App\Models\Affiliate $affiliate, ?PromoCode $promoCode = null): OrderAttribution
+    {
+        return DB::transaction(function () use ($order, $affiliate, $promoCode) {
+            // Remove existing attribution if any (though typically it should be unattributed)
+            $order->attribution()->delete();
+
+            $attribution = OrderAttribution::create([
+                'order_id' => $order->id,
+                'promo_code_id' => $promoCode?->id,
+                'affiliate_id' => $affiliate->id,
+                'attribution_method' => 'manual',
+                'attributed_at' => now(),
+            ]);
+
+            $order->attribution_status = 'attributed';
+            $order->save();
+
+            return $attribution;
+        });
+    }
 }
