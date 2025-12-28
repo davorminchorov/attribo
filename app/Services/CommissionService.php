@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\CommissionEntry;
 use App\Models\Order;
-use App\Models\OrderAttribution;
+use Attribution\Models\OrderAttribution;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use MerchantPortal\ContractConfiguration\AffiliateContract;

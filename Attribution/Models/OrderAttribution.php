@@ -1,10 +1,13 @@
 <?php
 
-namespace App\Models;
+namespace Attribution\Models;
 
+use App\Models\Affiliate;
+use App\Models\Order;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use MerchantPortal\PromoCodeManagement\PromoCode;
 
 class OrderAttribution extends Model
 {
