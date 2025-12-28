@@ -1,26 +1,26 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use MerchantPortal\ContractConfiguration\MerchantPortalAffiliateContractController;
-use MerchantPortal\PromoCodeManagement\MerchantPortalPromoCodeController;
-use MerchantPortal\UnattributedOrdersQueue\MerchantPortalUnattributedOrderController;
-use MerchantPortal\NeedsReviewQueue\MerchantPortalNeedsReviewOrderController;
-use MerchantPortal\Reporting\MerchantPortalReportingController;
+use MerchantPortal\ContractConfiguration\AffiliateContractController;
+use MerchantPortal\PromoCodeManagement\PromoCodeController;
+use MerchantPortal\UnattributedOrdersQueue\UnattributedOrderController;
+use MerchantPortal\NeedsReviewQueue\NeedsReviewOrderController;
+use MerchantPortal\Reporting\ReportingController;
 
-Route::apiResource('affiliate-contracts', MerchantPortalAffiliateContractController::class);
-Route::apiResource('promo-codes', MerchantPortalPromoCodeController::class);
+Route::apiResource('affiliate-contracts', AffiliateContractController::class);
+Route::apiResource('promo-codes', PromoCodeController::class);
 
 Route::prefix('ops')->group(function () {
-    Route::get('/unattributed-orders', [MerchantPortalUnattributedOrderController::class, 'index']);
-    Route::post('/orders/{order}/resolve-attribution', [MerchantPortalUnattributedOrderController::class, 'resolve']);
+    Route::get('/unattributed-orders', [UnattributedOrderController::class, 'index']);
+    Route::post('/orders/{order}/resolve-attribution', [UnattributedOrderController::class, 'resolve']);
 
-    Route::get('/needs-review-orders', [MerchantPortalNeedsReviewOrderController::class, 'index']);
-    Route::post('/orders/{order}/resolve-review', [MerchantPortalNeedsReviewOrderController::class, 'resolve']);
+    Route::get('/needs-review-orders', [NeedsReviewOrderController::class, 'index']);
+    Route::post('/orders/{order}/resolve-review', [NeedsReviewOrderController::class, 'resolve']);
 });
 
 Route::prefix('reports/merchant')->group(function () {
-    Route::get('/summary', [MerchantPortalReportingController::class, 'summary']);
-    Route::get('/affiliates', [MerchantPortalReportingController::class, 'affiliateMetrics']);
-    Route::get('/promo-codes', [MerchantPortalReportingController::class, 'promoCodeMetrics']);
-    Route::get('/export-commissions', [MerchantPortalReportingController::class, 'exportCommissions']);
+    Route::get('/summary', [ReportingController::class, 'summary']);
+    Route::get('/affiliates', [ReportingController::class, 'affiliateMetrics']);
+    Route::get('/promo-codes', [ReportingController::class, 'promoCodeMetrics']);
+    Route::get('/export-commissions', [ReportingController::class, 'exportCommissions']);
 });

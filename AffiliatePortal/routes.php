@@ -1,13 +1,13 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use AffiliatePortal\Dashboard\AffiliatePortalDashboardController;
-use AffiliatePortal\OrdersEarnings\AffiliatePortalOrdersEarningsController;
-use AffiliatePortal\MyCodes\AffiliatePortalMyPromoCodesController;
+use AffiliatePortal\Dashboard\DashboardController;
+use AffiliatePortal\OrdersEarnings\OrdersEarningsController;
+use AffiliatePortal\MyCodes\MyPromoCodesController;
 
 Route::prefix('reports')->group(function () {
-    Route::get('/summary', [AffiliatePortalDashboardController::class, 'summary']);
-    Route::get('/earnings', [AffiliatePortalOrdersEarningsController::class, 'earnings']);
+    Route::get('/summary', [DashboardController::class, 'summary']);
+    Route::get('/earnings', [OrdersEarningsController::class, 'earnings']);
 });
 
-Route::get('/my-codes', [AffiliatePortalMyPromoCodesController::class, 'index']);
+Route::get('/my-codes', [MyPromoCodesController::class, 'index']);

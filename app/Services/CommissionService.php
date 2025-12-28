@@ -7,7 +7,7 @@ use App\Models\Order;
 use App\Models\OrderAttribution;
 use Exception;
 use Illuminate\Support\Facades\DB;
-use MerchantPortal\ContractConfiguration\MerchantPortalAffiliateContract;
+use MerchantPortal\ContractConfiguration\AffiliateContract;
 
 class CommissionService
 {
@@ -26,7 +26,7 @@ class CommissionService
                 return $existingCommission;
             }
 
-            $contract = MerchantPortalAffiliateContract::withoutGlobalScopes()
+            $contract = AffiliateContract::withoutGlobalScopes()
                 ->where('affiliate_id', $attribution->affiliate_id)
                 ->where('status', 'active')
                 ->where('starts_at', '<=', $order->occurred_at)
@@ -107,7 +107,7 @@ class CommissionService
     /**
      * Calculate the commission amount based on contract type and order totals.
      */
-    protected function calculateCommissionAmount(Order $order, MerchantPortalAffiliateContract $contract): int
+    protected function calculateCommissionAmount(Order $order, AffiliateContract $contract): int
     {
         switch ($contract->commission_type) {
             case 'percent_net':
