@@ -49,7 +49,7 @@ class OrdersEarningsTest extends TestCase
 
         Sanctum::actingAs($affiliateUser);
 
-        $response = $this->getJson('/api/reports/affiliate/earnings');
+        $response = $this->getJson('/api/affiliate/reports/earnings');
 
         $response->assertStatus(200)
             ->assertJsonPath('data.0.order_external_id', 'order_123')

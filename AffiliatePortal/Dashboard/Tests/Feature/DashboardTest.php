@@ -49,7 +49,7 @@ class DashboardTest extends TestCase
 
         Sanctum::actingAs($affiliateUser);
 
-        $response = $this->getJson('/api/reports/affiliate/summary');
+        $response = $this->getJson('/api/affiliate/reports/summary');
 
         $response->assertStatus(200)
             ->assertJson([

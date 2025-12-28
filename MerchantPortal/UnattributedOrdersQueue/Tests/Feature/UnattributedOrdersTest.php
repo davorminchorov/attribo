@@ -43,7 +43,7 @@ class UnattributedOrdersTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)
-            ->getJson('/api/ops/unattributed-orders');
+            ->getJson('/api/merchant/ops/unattributed-orders');
 
         $response->assertStatus(200)
             ->assertJsonCount(3, 'data');
@@ -74,7 +74,7 @@ class UnattributedOrdersTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)
-            ->postJson("/api/ops/orders/{$order->id}/resolve-attribution", [
+            ->postJson("/api/merchant/ops/orders/{$order->id}/resolve-attribution", [
                 'affiliate_id' => $affiliate->id,
                 'promo_code_id' => $promoCode->id,
             ]);

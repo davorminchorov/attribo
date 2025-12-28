@@ -83,7 +83,7 @@ class ReportingTest extends TestCase
             'amount_denars' => 200,
         ]);
 
-        $response = $this->getJson('/api/reports/merchant/summary');
+        $response = $this->getJson('/api/merchant/reports/summary');
 
         $response->assertStatus(200)
             ->assertJson([
@@ -128,7 +128,7 @@ class ReportingTest extends TestCase
             'amount_denars' => 100,
         ]);
 
-        $response = $this->getJson('/api/reports/merchant/affiliates');
+        $response = $this->getJson('/api/merchant/reports/affiliates');
 
         $response->assertStatus(200)
             ->assertJsonFragment([
@@ -154,7 +154,7 @@ class ReportingTest extends TestCase
             'amount_denars' => 1234,
         ]);
 
-        $response = $this->get('/api/reports/merchant/export-commissions');
+        $response = $this->get('/api/merchant/reports/export-commissions');
 
         $response->assertStatus(200);
         $this->assertStringStartsWith('text/csv', $response->headers->get('Content-type'));

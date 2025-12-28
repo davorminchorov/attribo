@@ -25,7 +25,7 @@ class ServiceProvider extends BaseServiceProvider
 
     protected function registerRoutes(): void
     {
-        Route::prefix('api')
+        Route::prefix('api/affiliate')
             ->middleware(['api', 'auth:sanctum'])
             ->group(__DIR__.'/routes.php');
     }

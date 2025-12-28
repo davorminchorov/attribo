@@ -9,7 +9,11 @@ class ServiceProvider extends BaseServiceProvider
 {
     public function register(): void
     {
-        //
+        // Integration Repositories
+        $this->app->bind(
+            OrderRepositoryInterface::class,
+            EloquentOrderRepository::class
+        );
     }
 
     public function boot(): void

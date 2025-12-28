@@ -40,7 +40,7 @@ class NeedsReviewTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)
-            ->getJson('/api/ops/needs-review-orders');
+            ->getJson('/api/merchant/ops/needs-review-orders');
 
         $response->assertStatus(200)
             ->assertJsonCount(2, 'data');
@@ -54,7 +54,7 @@ class NeedsReviewTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->user)
-            ->postJson("/api/ops/orders/{$order->id}/resolve-review", [
+            ->postJson("/api/merchant/ops/orders/{$order->id}/resolve-review", [
                 'recalculate_commission' => false,
             ]);
 

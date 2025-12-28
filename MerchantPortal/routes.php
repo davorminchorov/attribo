@@ -18,7 +18,7 @@ Route::prefix('ops')->group(function (): void {
     Route::post('/orders/{order}/resolve-review', [NeedsReviewOrderController::class, 'resolve']);
 });
 
-Route::prefix('reports/merchant')->group(function (): void {
+Route::prefix('reports')->group(function (): void {
     Route::get('/summary', [ReportingController::class, 'summary']);
     Route::get('/affiliates', [ReportingController::class, 'affiliateMetrics']);
     Route::get('/promo-codes', [ReportingController::class, 'promoCodeMetrics']);
