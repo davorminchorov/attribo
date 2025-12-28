@@ -2,7 +2,6 @@
 
 namespace Commission;
 
-use App\Bus\RecordsEvents;
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
 use Database\Factories\CommissionEntryFactory;
@@ -15,7 +14,12 @@ use MerchantPortal\Affiliate;
 final class CommissionEntry extends Model
 {
     /** @use HasFactory<CommissionEntryFactory> */
-    use BelongsToWorkspace, HasFactory, RecordsEvents;
+    use BelongsToWorkspace, HasFactory;
+
+    /**
+     * @var array<int, object>
+     */
+    private array $recordedEvents = [];
 
     protected static function newFactory()
     {
@@ -106,5 +110,28 @@ final class CommissionEntry extends Model
         // $this->recordEvent(new CommissionAdjusted(...));
 
         return $adjustment;
+    }
+
+    /**
+     * Record a domain event for later dispatching.
+     *
+     * @param  object  $event  The event to record
+     */
+    private function recordEvent(object $event): void
+    {
+        $this->recordedEvents[] = $event;
+    }
+
+    /**
+     * Release and clear all recorded events.
+     *
+     * @return array<int, object> The recorded events
+     */
+    public function releaseEvents(): array
+    {
+        $events = $this->recordedEvents;
+        $this->recordedEvents = [];
+
+        return $events;
     }
 }

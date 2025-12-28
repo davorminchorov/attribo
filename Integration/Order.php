@@ -2,7 +2,6 @@
 
 namespace Integration;
 
-use App\Bus\RecordsEvents;
 use App\Models\Workspace;
 use App\Traits\BelongsToWorkspace;
 use Attribution\AttributionMethod;
@@ -25,7 +24,12 @@ use MerchantPortal\ContractConfiguration\AffiliateContract;
 final class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
-    use BelongsToWorkspace, HasFactory, RecordsEvents;
+    use BelongsToWorkspace, HasFactory;
+
+    /**
+     * @var array<int, object>
+     */
+    private array $recordedEvents = [];
 
     protected static function newFactory()
     {
@@ -327,5 +331,28 @@ final class Order extends Model
         ));
 
         return $commissionEntry;
+    }
+
+    /**
+     * Record a domain event for later dispatching.
+     *
+     * @param  object  $event  The event to record
+     */
+    private function recordEvent(object $event): void
+    {
+        $this->recordedEvents[] = $event;
+    }
+
+    /**
+     * Release and clear all recorded events.
+     *
+     * @return array<int, object> The recorded events
+     */
+    public function releaseEvents(): array
+    {
+        $events = $this->recordedEvents;
+        $this->recordedEvents = [];
+
+        return $events;
     }
 }

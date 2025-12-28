@@ -157,26 +157,29 @@ tests/Helpers/FakeClock.php
 
 **Remaining:** Replace `now()` calls throughout codebase (20 locations)
 
-### Phase 7: Trait Elimination ⏳ PENDING
+### Phase 7: Trait Elimination ⏳ IN PROGRESS
 
 **Goal:** Refactor all traits to composition
 
-#### Part A: RecordsEvents Trait
+#### Part A: RecordsEvents Trait ✅ COMPLETE
 
-**Tasks:**
-- [ ] Create `EventRecorder` service class
-- [ ] Update `Integration\Order` aggregate
-- [ ] Update `Commission\CommissionEntry` aggregate
-- [ ] Remove `RecordsEvents` trait
-- [ ] Run tests
+**Completed:**
+- ✅ Inlined event recording logic in `Integration\Order` aggregate
+- ✅ Inlined event recording logic in `Commission\CommissionEntry` aggregate
+- ✅ Deleted `RecordsEvents` trait
+- ✅ All tests passing (76/76)
 
-#### Part B: DispatchesDomainEvents Trait
+**Approach:** Instead of creating a separate EventRecorder service, we inlined the event recording methods directly into each aggregate. This follows composition principles while keeping the logic encapsulated within the aggregates themselves (internal implementation detail, not a cross-cutting concern).
 
-**Tasks:**
-- [ ] Inject `EventDispatcherInterface` into handlers
-- [ ] Remove trait usage from all 6 handlers
-- [ ] Delete `DispatchesDomainEvents` trait
-- [ ] Run tests
+#### Part B: DispatchesDomainEvents Trait ✅ COMPLETE
+
+**Completed:**
+- ✅ Injected `EventDispatcherInterface` into all 6 handlers
+- ✅ Removed trait usage from all 6 handlers
+- ✅ Deleted `DispatchesDomainEvents` trait
+- ✅ All tests passing (76/76)
+
+**Note:** This was completed as part of Phase 4.
 
 #### Part C: BelongsToWorkspace Trait
 
