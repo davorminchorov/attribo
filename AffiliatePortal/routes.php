@@ -6,8 +6,8 @@ use AffiliatePortal\OrdersEarnings\OrdersEarningsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('reports')->group(function (): void {
-    Route::get('/summary', [DashboardController::class, 'summary']);
-    Route::get('/earnings', [OrdersEarningsController::class, 'earnings']);
+    Route::get('/summary', DashboardController::class);
+    Route::get('/earnings', OrdersEarningsController::class);
 });
 
-Route::get('/my-codes', [MyPromoCodesController::class, 'index']);
+Route::get('/my-codes', MyPromoCodesController::class);

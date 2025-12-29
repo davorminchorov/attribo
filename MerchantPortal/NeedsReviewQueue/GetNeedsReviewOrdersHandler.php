@@ -5,7 +5,7 @@ namespace MerchantPortal\NeedsReviewQueue;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use MerchantPortal\Order;
 
-class GetNeedsReviewOrdersHandler
+final readonly class GetNeedsReviewOrdersHandler
 {
     public function handle(GetNeedsReviewOrdersQuery $query): LengthAwarePaginator
     {

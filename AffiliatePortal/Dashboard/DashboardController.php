@@ -15,7 +15,7 @@ final class DashboardController extends Controller
         private AffiliateDashboardTransformer $transformer
     ) {}
 
-    public function summary(Request $request): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
         $user = $request->user();
         $affiliate = Affiliate::query()

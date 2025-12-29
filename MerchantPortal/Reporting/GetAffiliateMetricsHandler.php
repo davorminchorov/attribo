@@ -2,11 +2,15 @@
 
 namespace MerchantPortal\Reporting;
 
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\ConnectionInterface;
 use MerchantPortal\Affiliate;
 
-class GetAffiliateMetricsHandler
+final readonly class GetAffiliateMetricsHandler
 {
+    public function __construct(
+        private ConnectionInterface $db
+    ) {}
+
     /**
      * @return array<AffiliateMetrics>
      */
@@ -18,9 +22,9 @@ class GetAffiliateMetricsHandler
             ->select([
                 'affiliates.id',
                 'affiliates.display_name',
-                DB::raw('(SELECT COALESCE(SUM(amount_denars), 0) FROM commission_entries WHERE commission_entries.affiliate_id = affiliates.id) as total_commission'),
-                DB::raw('(SELECT COALESCE(SUM(orders.total_denars), 0) FROM orders INNER JOIN order_attributions ON orders.id = order_attributions.order_id WHERE order_attributions.affiliate_id = affiliates.id AND orders.attribution_status = \'attributed\') as total_revenue'),
-                DB::raw('(SELECT COUNT(*) FROM order_attributions WHERE order_attributions.affiliate_id = affiliates.id) as usage_count'),
+                $this->db->raw('(SELECT COALESCE(SUM(amount_denars), 0) FROM commission_entries WHERE commission_entries.affiliate_id = affiliates.id) as total_commission'),
+                $this->db->raw('(SELECT COALESCE(SUM(orders.total_denars), 0) FROM orders INNER JOIN order_attributions ON orders.id = order_attributions.order_id WHERE order_attributions.affiliate_id = affiliates.id AND orders.attribution_status = \'attributed\') as total_revenue'),
+                $this->db->raw('(SELECT COUNT(*) FROM order_attributions WHERE order_attributions.affiliate_id = affiliates.id) as usage_count'),
             ])
             ->get();
 

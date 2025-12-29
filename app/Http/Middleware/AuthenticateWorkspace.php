@@ -8,7 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class AuthenticateWorkspace
+final class AuthenticateWorkspace
 {
     /**
      * Handle an incoming request.

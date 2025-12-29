@@ -4,7 +4,7 @@ namespace MerchantPortal\ContractConfiguration;
 
 use DateTimeImmutable;
 
-readonly class AffiliateContractDTO
+final readonly class AffiliateContractDTO
 {
     public function __construct(
         public int $id,

@@ -2,7 +2,7 @@
 
 namespace MerchantPortal\PromoCodeManagement;
 
-readonly class PromoCodeDTO
+final readonly class PromoCodeDTO
 {
     public function __construct(
         public int $id,

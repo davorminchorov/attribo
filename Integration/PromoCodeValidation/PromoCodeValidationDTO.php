@@ -2,7 +2,7 @@
 
 namespace Integration\PromoCodeValidation;
 
-readonly class PromoCodeValidationDTO
+final readonly class PromoCodeValidationDTO
 {
     public function __construct(
         public bool $valid,

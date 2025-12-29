@@ -5,7 +5,7 @@ namespace MerchantPortal\Reporting;
 use Commission\CommissionEntry;
 use MerchantPortal\Order;
 
-class GetWorkspaceSummaryHandler
+final readonly class GetWorkspaceSummaryHandler
 {
     public function handle(GetWorkspaceSummaryQuery $query): WorkspaceSummary
     {

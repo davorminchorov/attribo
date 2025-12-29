@@ -4,7 +4,7 @@ namespace AffiliatePortal\Dashboard;
 
 use Illuminate\Support\Collection;
 
-readonly class AffiliateDashboardDTO
+final readonly class AffiliateDashboardDTO
 {
     public function __construct(
         public int $totalOwed,

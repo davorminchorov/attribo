@@ -10,13 +10,14 @@ use Illuminate\Http\JsonResponse;
 use Integration\Money;
 use Integration\OrderStatus;
 
-class OrderController extends Controller
+final class OrderController extends Controller
 {
     public function __construct(
-        private readonly CommandBus $commandBus
+        private readonly CommandBus $commandBus,
+        private readonly IngestOrderResultTransformer $transformer
     ) {}
 
-    public function store(StoreOrderRequest $request): JsonResponse
+    public function __invoke(StoreOrderRequest $request): JsonResponse
     {
         /** @var Workspace $workspace */
         $workspace = $request->attributes->get('workspace');
@@ -40,13 +41,9 @@ class OrderController extends Controller
         $result = $this->commandBus->dispatch($command);
 
         if ($result->isIdempotent) {
-            return new JsonResponse(['message' => 'Event already processed.'], 200);
+            return new JsonResponse($this->transformer->transformIdempotent(), 200);
         }
 
-        return new JsonResponse([
-            'message' => 'Order processed successfully.',
-            'id' => $result->order->id,
-            'needs_review' => $result->order->needs_review,
-        ], 201);
+        return new JsonResponse($this->transformer->transformSuccess($result), 201);
     }
 }

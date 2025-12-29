@@ -43,8 +43,7 @@ final readonly class RecordCommissionHandler
             );
 
             // 3. Execute business logic (aggregate responsibility)
-            $externalEventId = $order->external_event_id
-                ?? "manual:resolve:{$order->id}:".$this->clock->now()->getTimestamp();
+            $externalEventId = $this->prepareExternalEventId($order);
 
             $commission = $order->recordCommission(
                 contract: $contract,
@@ -60,5 +59,15 @@ final readonly class RecordCommissionHandler
                 wasRecorded: $commission !== null
             );
         });
+    }
+
+    /**
+     * @param  \Integration\Order  $order
+     * @return string
+     */
+    private function prepareExternalEventId(\Integration\Order $order): string
+    {
+        return $order->external_event_id
+            ?? "manual:resolve:{$order->id}:".$this->clock->now()->getTimestamp();
     }
 }

@@ -8,7 +8,7 @@ use App\Bus\LaravelQueryBus;
 use App\Bus\QueryBus;
 use Illuminate\Support\ServiceProvider;
 
-class AppServiceProvider extends ServiceProvider
+final class AppServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.

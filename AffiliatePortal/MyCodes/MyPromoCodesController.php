@@ -15,7 +15,7 @@ final class MyPromoCodesController extends Controller
         private PromoCodeTransformer $transformer
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
         $user = $request->user();
         $affiliate = Affiliate::query()

@@ -10,14 +10,15 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Integration\Money;
 
-class RefundController extends Controller
+final class RefundController extends Controller
 {
     public function __construct(
         private readonly CommandBus $commandBus,
         private readonly ClockInterface $clock,
+        private readonly ProcessRefundResultTransformer $transformer
     ) {}
 
-    public function refund(RefundOrderRequest $request, string $external_id): JsonResponse
+    public function __invoke(RefundOrderRequest $request, string $external_id): JsonResponse
     {
         /** @var Workspace $workspace */
         $workspace = $request->attributes->get('workspace');
@@ -35,11 +36,9 @@ class RefundController extends Controller
         $result = $this->commandBus->dispatch($command);
 
         if ($result->isIdempotent) {
-            return new JsonResponse(['message' => 'Refund event already processed.'], 200);
+            return new JsonResponse($this->transformer->transformIdempotent(), 200);
         }
 
-        return new JsonResponse([
-            'message' => 'Refund processed successfully.',
-        ], 200);
+        return new JsonResponse($this->transformer->transformSuccess(), 200);
     }
 }

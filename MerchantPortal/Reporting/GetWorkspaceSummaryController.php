@@ -10,7 +10,8 @@ use Illuminate\Http\Request;
 final class GetWorkspaceSummaryController extends Controller
 {
     public function __construct(
-        private QueryBus $queryBus
+        private QueryBus $queryBus,
+        private WorkspaceSummaryTransformer $transformer
     ) {}
 
     public function __invoke(Request $request): JsonResponse
@@ -19,10 +20,6 @@ final class GetWorkspaceSummaryController extends Controller
             new GetWorkspaceSummaryQuery($request->user()->workspace_id)
         );
 
-        return new JsonResponse([
-            'revenue' => $summary->revenue,
-            'commission_owed' => $summary->commissionOwed,
-            'usage_count' => $summary->usageCount,
-        ]);
+        return new JsonResponse($this->transformer->transform($summary));
     }
 }

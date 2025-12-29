@@ -5,7 +5,7 @@ namespace MerchantPortal\UnattributedOrdersQueue;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use MerchantPortal\Order;
 
-class GetUnattributedOrdersHandler
+final readonly class GetUnattributedOrdersHandler
 {
     public function handle(GetUnattributedOrdersQuery $query): LengthAwarePaginator
     {

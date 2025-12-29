@@ -5,7 +5,7 @@ namespace MerchantPortal\Reporting;
 use Illuminate\Support\Collection;
 use MerchantPortal\Affiliate;
 
-class ExportCommissionsHandler
+final readonly class ExportCommissionsHandler
 {
     /**
      * @return Collection<int, array{id: int, display_name: string, total_commission: int}>

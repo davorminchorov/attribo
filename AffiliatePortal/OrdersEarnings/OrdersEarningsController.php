@@ -15,7 +15,7 @@ final class OrdersEarningsController extends Controller
         private CommissionEntryTransformer $transformer
     ) {}
 
-    public function earnings(Request $request): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
         $user = $request->user();
         $affiliate = Affiliate::query()

@@ -4,21 +4,20 @@ namespace MerchantPortal\ContractConfiguration;
 
 use App\Bus\CommandBus;
 use App\Http\Controllers\Controller;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Http\JsonResponse;
 
 final class StoreAffiliateContractController extends Controller
 {
-    use AuthorizesRequests;
-
     public function __construct(
         private CommandBus $commandBus,
-        private AffiliateContractTransformer $transformer
+        private AffiliateContractTransformer $transformer,
+        private Gate $gate
     ) {}
 
     public function __invoke(StoreAffiliateContractRequest $request): JsonResponse
     {
-        $this->authorize('create', AffiliateContract::class);
+        $this->gate->authorize('create', AffiliateContract::class);
 
         $dto = $this->commandBus->dispatch(new CreateAffiliateContractCommand(
             workspaceId: $request->user()->workspace_id,

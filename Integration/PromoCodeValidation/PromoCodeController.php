@@ -15,7 +15,7 @@ final class PromoCodeController extends Controller
         private PromoCodeValidationTransformer $transformer
     ) {}
 
-    public function show(Request $request, string $code): JsonResponse
+    public function __invoke(Request $request, string $code): JsonResponse
     {
         /** @var Workspace $workspace */
         $workspace = $request->attributes->get('workspace');

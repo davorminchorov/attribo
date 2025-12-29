@@ -4,7 +4,7 @@ namespace AffiliatePortal\OrdersEarnings;
 
 use DateTimeImmutable;
 
-readonly class CommissionEntryDTO
+final readonly class CommissionEntryDTO
 {
     public function __construct(
         public int $id,
