@@ -4,6 +4,7 @@ namespace Commission\Tests\Unit;
 
 use App\Commission\Exceptions\CannotCreateAdjustmentException;
 use App\Models\Workspace;
+use App\Shared\Currency;
 use Commission\CommissionEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Integration\Order;
@@ -20,33 +21,36 @@ class CommissionEntryAggregateTest extends TestCase
         $affiliate = Affiliate::factory()->create(['workspace_id' => $workspace->id]);
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
         ]);
 
         $earning = CommissionEntry::factory()->create([
             'workspace_id' => $workspace->id,
             'affiliate_id' => $affiliate->id,
             'order_id' => $order->id,
-            'amount_denars' => 100,
+            'amount' => 100,
+            'currency' => 'MKD',
             'type' => 'earning',
             'external_event_id' => 'evt_earning_1',
         ]);
 
         $adjustment = $earning->createRefundAdjustment(
-            refundedDenars: 500,
-            orderTotalDenars: 1000,
+            refundedAmount: 500,
+            orderTotalAmount: 1000,
+            currency: Currency::MKD,
             externalEventId: 'evt_refund_1'
         );
 
         $this->assertEquals('adjustment', $adjustment->type);
         $this->assertEquals('refund', $adjustment->reason);
-        $this->assertEquals(-50, $adjustment->amount_denars); // 50% refund = -50 commission
+        $this->assertEquals(-50, $adjustment->amount); // 50% refund = -50 commission
         $this->assertEquals($workspace->id, $adjustment->workspace_id);
         $this->assertEquals($affiliate->id, $adjustment->affiliate_id);
         $this->assertEquals($order->id, $adjustment->order_id);
         $this->assertEquals('evt_refund_1', $adjustment->external_event_id);
-        $this->assertArrayHasKey('refunded_denars', $adjustment->rule_snapshot);
-        $this->assertEquals(500, $adjustment->rule_snapshot['refunded_denars']);
+        $this->assertArrayHasKey('refunded_amount', $adjustment->rule_snapshot);
+        $this->assertEquals(500, $adjustment->rule_snapshot['refunded_amount']);
         $this->assertEquals(0.5, $adjustment->rule_snapshot['refund_ratio']);
         $this->assertEquals($earning->id, $adjustment->rule_snapshot['original_earning_id']);
     }
@@ -57,24 +61,27 @@ class CommissionEntryAggregateTest extends TestCase
         $affiliate = Affiliate::factory()->create(['workspace_id' => $workspace->id]);
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
         ]);
 
         $earning = CommissionEntry::factory()->create([
             'workspace_id' => $workspace->id,
             'affiliate_id' => $affiliate->id,
             'order_id' => $order->id,
-            'amount_denars' => 100,
+            'amount' => 100,
+            'currency' => 'MKD',
             'type' => 'earning',
         ]);
 
         $adjustment = $earning->createRefundAdjustment(
-            refundedDenars: 1000,
-            orderTotalDenars: 1000,
+            refundedAmount: 1000,
+            orderTotalAmount: 1000,
+            currency: Currency::MKD,
             externalEventId: 'evt_refund_1'
         );
 
-        $this->assertEquals(-100, $adjustment->amount_denars); // Full refund = -100 commission
+        $this->assertEquals(-100, $adjustment->amount); // Full refund = -100 commission
         $this->assertEquals(1.0, $adjustment->rule_snapshot['refund_ratio']);
     }
 
@@ -84,24 +91,27 @@ class CommissionEntryAggregateTest extends TestCase
         $affiliate = Affiliate::factory()->create(['workspace_id' => $workspace->id]);
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
         ]);
 
         $earning = CommissionEntry::factory()->create([
             'workspace_id' => $workspace->id,
             'affiliate_id' => $affiliate->id,
             'order_id' => $order->id,
-            'amount_denars' => 120,
+            'amount' => 120,
+            'currency' => 'MKD',
             'type' => 'earning',
         ]);
 
         $adjustment = $earning->createRefundAdjustment(
-            refundedDenars: 250,
-            orderTotalDenars: 1000,
+            refundedAmount: 250,
+            orderTotalAmount: 1000,
+            currency: Currency::MKD,
             externalEventId: 'evt_refund_1'
         );
 
-        $this->assertEquals(-30, $adjustment->amount_denars); // 25% refund = -30 commission
+        $this->assertEquals(-30, $adjustment->amount); // 25% refund = -30 commission
         $this->assertEquals(0.25, $adjustment->rule_snapshot['refund_ratio']);
     }
 
@@ -111,25 +121,28 @@ class CommissionEntryAggregateTest extends TestCase
         $affiliate = Affiliate::factory()->create(['workspace_id' => $workspace->id]);
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
         ]);
 
         $earning = CommissionEntry::factory()->create([
             'workspace_id' => $workspace->id,
             'affiliate_id' => $affiliate->id,
             'order_id' => $order->id,
-            'amount_denars' => 100,
+            'amount' => 100,
+            'currency' => 'MKD',
             'type' => 'earning',
         ]);
 
         // 33.3% refund should round correctly
         $adjustment = $earning->createRefundAdjustment(
-            refundedDenars: 333,
-            orderTotalDenars: 1000,
+            refundedAmount: 333,
+            orderTotalAmount: 1000,
+            currency: Currency::MKD,
             externalEventId: 'evt_refund_1'
         );
 
-        $this->assertEquals(-33, $adjustment->amount_denars); // Rounded from -33.3
+        $this->assertEquals(-33, $adjustment->amount); // Rounded from -33.3
     }
 
     public function test_it_throws_exception_when_creating_adjustment_from_non_earning_entry(): void
@@ -138,14 +151,16 @@ class CommissionEntryAggregateTest extends TestCase
         $affiliate = Affiliate::factory()->create(['workspace_id' => $workspace->id]);
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
         ]);
 
         $adjustment = CommissionEntry::factory()->create([
             'workspace_id' => $workspace->id,
             'affiliate_id' => $affiliate->id,
             'order_id' => $order->id,
-            'amount_denars' => -50,
+            'amount' => -50,
+            'currency' => 'MKD',
             'type' => 'adjustment',
         ]);
 
@@ -153,8 +168,9 @@ class CommissionEntryAggregateTest extends TestCase
         $this->expectExceptionMessage('Can only create refund adjustments from earning entries');
 
         $adjustment->createRefundAdjustment(
-            refundedDenars: 500,
-            orderTotalDenars: 1000,
+            refundedAmount: 500,
+            orderTotalAmount: 1000,
+            currency: Currency::MKD,
             externalEventId: 'evt_refund_1'
         );
     }
@@ -165,24 +181,27 @@ class CommissionEntryAggregateTest extends TestCase
         $affiliate = Affiliate::factory()->create(['workspace_id' => $workspace->id]);
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 0,
+            'total_amount' => 0,
+            'currency' => 'MKD',
         ]);
 
         $earning = CommissionEntry::factory()->create([
             'workspace_id' => $workspace->id,
             'affiliate_id' => $affiliate->id,
             'order_id' => $order->id,
-            'amount_denars' => 100,
+            'amount' => 100,
+            'currency' => 'MKD',
             'type' => 'earning',
         ]);
 
         $adjustment = $earning->createRefundAdjustment(
-            refundedDenars: 100,
-            orderTotalDenars: 0,
+            refundedAmount: 100,
+            orderTotalAmount: 0,
+            currency: Currency::MKD,
             externalEventId: 'evt_refund_1'
         );
 
-        $this->assertEquals(0, $adjustment->amount_denars); // Zero total = zero adjustment
+        $this->assertEquals(0, $adjustment->amount); // Zero total = zero adjustment
         $this->assertEquals(0, $adjustment->rule_snapshot['refund_ratio']);
     }
 
@@ -192,25 +211,28 @@ class CommissionEntryAggregateTest extends TestCase
         $affiliate = Affiliate::factory()->create(['workspace_id' => $workspace->id]);
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
         ]);
 
         $earning = CommissionEntry::factory()->create([
             'workspace_id' => $workspace->id,
             'affiliate_id' => $affiliate->id,
             'order_id' => $order->id,
-            'amount_denars' => 100,
+            'amount' => 100,
+            'currency' => 'MKD',
             'type' => 'earning',
         ]);
 
         // Refund more than order total (edge case)
         $adjustment = $earning->createRefundAdjustment(
-            refundedDenars: 1500,
-            orderTotalDenars: 1000,
+            refundedAmount: 1500,
+            orderTotalAmount: 1000,
+            currency: Currency::MKD,
             externalEventId: 'evt_refund_1'
         );
 
-        $this->assertEquals(-100, $adjustment->amount_denars); // Capped at 100%
+        $this->assertEquals(-100, $adjustment->amount); // Capped at 100%
         $this->assertEquals(1.0, $adjustment->rule_snapshot['refund_ratio']);
     }
 

@@ -338,12 +338,14 @@ class CommissionEntry extends Model
 ### Value Objects
 
 #### `Money`
-Immutable monetary value with business rules:
+Immutable monetary value with multi-currency support and business rules:
 
 ```php
 final readonly class Money
 {
-    public static function fromDenars(int $denars): self
+    public static function fromMinorUnits(int $minorUnits, Currency $currency): self
+    public function toMinorUnits(): int
+    public function currency(): Currency
     public function add(Money $other): self
     public function subtract(Money $other): self
     public function multiply(float $multiplier): self
@@ -356,6 +358,14 @@ final readonly class Money
 **Invariants**:
 - Amounts must be non-negative
 - All operations return new instances (immutability)
+- Currency is required and immutable
+- Arithmetic operations validate same currency (throws `CurrencyMismatchException` for cross-currency operations)
+
+**Multi-Currency Support**:
+- Amounts stored in minor units (cents/denari) for precision
+- Currency enum supports MKD, USD, EUR
+- No automatic currency conversion (track-only approach)
+- Reporting aggregations grouped by currency
 
 #### `OrderTotals`
 Order financial data with validation:
@@ -373,12 +383,14 @@ final readonly class OrderTotals
 
     public function needsReview(): bool
     public function getNetAmount(): Money
+    public function currency(): Currency
 }
 ```
 
 **Invariants**:
 - Total must equal subtotal - discount + tax + shipping
 - Invalid totals flagged for review
+- All five Money amounts must have the same currency (throws `MixedCurrencyException` otherwise)
 
 #### `CommissionRate`
 Commission calculation logic:
@@ -387,10 +399,15 @@ Commission calculation logic:
 final readonly class CommissionRate
 {
     public static function percentage(float $percentage): self
-    public static function fixed(Money $amount): self
+    public static function fixed(int $amount, Currency $currency): self
     public function calculate(Money $basis): Money
 }
 ```
+
+**Multi-Currency**:
+- Percentage-based rates are currency-agnostic (10% works for any currency)
+- Fixed-rate commissions require explicit currency specification
+- Calculation validates currency compatibility
 
 #### `DateRange`
 Contract validity periods:

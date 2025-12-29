@@ -14,7 +14,7 @@ final readonly class ExportCommissionsHandler
     {
         return Affiliate::query()
             ->where('workspace_id', $query->workspaceId)
-            ->withSum('commissionEntries as total_commission', 'amount_denars')
+            ->withSum('commissionEntries as total_commission', 'amount')
             ->get()
             ->map(fn ($affiliate): array => [
                 'id' => $affiliate->id,

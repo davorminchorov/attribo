@@ -54,8 +54,9 @@ class UnattributedOrdersTest extends TestCase
         $order = Order::factory()->create([
             'workspace_id' => $this->workspace->id,
             'attribution_status' => 'unattributed',
-            'subtotal_denars' => 1000,
-            'total_denars' => 1000,
+            'subtotal_amount' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
         ]);
 
         $affiliate = Affiliate::factory()->create(['workspace_id' => $this->workspace->id]);
@@ -70,7 +71,7 @@ class UnattributedOrdersTest extends TestCase
             'status' => 'active',
             'starts_at' => now()->subDay(),
             'commission_type' => 'fixed_per_order',
-            'config' => ['fixed_denars' => 100],
+            'config' => ['fixed_amount' => 100, 'currency' => 'MKD'],
         ]);
 
         $response = $this->actingAs($this->user)
@@ -97,7 +98,8 @@ class UnattributedOrdersTest extends TestCase
         $this->assertDatabaseHas('commission_entries', [
             'order_id' => $order->id,
             'affiliate_id' => $affiliate->id,
-            'amount_denars' => 100,
+            'amount' => 100,
+            'currency' => 'MKD',
         ]);
     }
 }

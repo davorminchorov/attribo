@@ -45,7 +45,8 @@ class AdjustCommissionOnRefund implements ShouldQueue
         $this->commandBus->dispatch(
             new RecordRefundAdjustmentCommand(
                 orderId: $event->orderId,
-                refundedDenars: $event->refundAmount->toDenars(),
+                refundedAmount: $event->refundAmount->toMinorUnits(),
+                currency: $event->refundAmount->currency(),
                 externalEventId: $eventId
             )
         );

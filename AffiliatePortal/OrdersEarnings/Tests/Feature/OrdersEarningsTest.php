@@ -37,14 +37,16 @@ class OrdersEarningsTest extends TestCase
         $order = Order::factory()->create([
             'workspace_id' => $this->workspace->id,
             'external_id' => 'order_123',
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
         ]);
 
         CommissionEntry::factory()->create([
             'workspace_id' => $this->workspace->id,
             'affiliate_id' => $affiliate->id,
             'order_id' => $order->id,
-            'amount_denars' => 100,
+            'amount' => 100,
+            'currency' => 'MKD',
         ]);
 
         Sanctum::actingAs($affiliateUser);

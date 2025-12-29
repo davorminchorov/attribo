@@ -1,6 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Integration;
+
+use App\Integration\Exceptions\MixedCurrencyException;
+use App\Shared\Currency;
 
 final readonly class OrderTotals
 {
@@ -10,22 +15,44 @@ final readonly class OrderTotals
         public Money $tax,
         public Money $shipping,
         public Money $total
-    ) {}
+    ) {
+        // Validate all amounts have same currency
+        $currency = $subtotal->currency();
+
+        if ($discount->currency() !== $currency ||
+            $tax->currency() !== $currency ||
+            $shipping->currency() !== $currency ||
+            $total->currency() !== $currency) {
+            throw MixedCurrencyException::inOrderTotals([
+                'subtotal' => $subtotal->currency(),
+                'discount' => $discount->currency(),
+                'tax' => $tax->currency(),
+                'shipping' => $shipping->currency(),
+                'total' => $total->currency(),
+            ]);
+        }
+    }
 
     public static function fromRaw(
-        int $subtotalDenars,
-        int $discountDenars,
-        int $taxDenars,
-        int $shippingDenars,
-        int $totalDenars
+        int $subtotalAmount,
+        int $discountAmount,
+        int $taxAmount,
+        int $shippingAmount,
+        int $totalAmount,
+        Currency $currency
     ): self {
         return new self(
-            Money::fromDenars($subtotalDenars),
-            Money::fromDenars($discountDenars),
-            Money::fromDenars($taxDenars),
-            Money::fromDenars($shippingDenars),
-            Money::fromDenars($totalDenars)
+            Money::fromMinorUnits($subtotalAmount, $currency),
+            Money::fromMinorUnits($discountAmount, $currency),
+            Money::fromMinorUnits($taxAmount, $currency),
+            Money::fromMinorUnits($shippingAmount, $currency),
+            Money::fromMinorUnits($totalAmount, $currency)
         );
+    }
+
+    public function currency(): Currency
+    {
+        return $this->subtotal->currency();
     }
 
     public function needsReview(): bool

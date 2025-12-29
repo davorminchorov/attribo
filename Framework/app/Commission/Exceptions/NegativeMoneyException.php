@@ -1,13 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Commission\Exceptions;
 
+use App\Shared\Currency;
 use Exception;
 
 final class NegativeMoneyException extends Exception
 {
-    public static function create(int $denars): self
+    public static function create(int $minorUnits, Currency $currency): self
     {
-        return new self("Money cannot be negative. Received: {$denars} denars");
+        return new self(
+            "Money cannot be negative. Received: {$minorUnits} {$currency->code()} minor units"
+        );
     }
 }

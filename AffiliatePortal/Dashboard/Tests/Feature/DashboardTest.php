@@ -44,7 +44,8 @@ class DashboardTest extends TestCase
         CommissionEntry::factory()->create([
             'workspace_id' => $this->workspace->id,
             'affiliate_id' => $affiliate->id,
-            'amount_denars' => 500,
+            'amount' => 500,
+            'currency' => 'MKD',
         ]);
 
         Sanctum::actingAs($affiliateUser);
@@ -52,9 +53,7 @@ class DashboardTest extends TestCase
         $response = $this->getJson('/api/affiliate/reports/summary');
 
         $response->assertStatus(200)
-            ->assertJson([
-                'total_owed' => 500,
-                'active_codes' => ['ACTIVE10'],
-            ]);
+            ->assertJsonPath('total_owed_by_currency.MKD', 500)
+            ->assertJsonPath('active_codes.0', 'ACTIVE10');
     }
 }

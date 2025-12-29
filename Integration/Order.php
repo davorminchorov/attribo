@@ -43,11 +43,12 @@ final class Order extends Model
         'needs_review',
         'promo_code_text',
         'attribution_status',
-        'subtotal_denars',
-        'discount_denars',
-        'tax_denars',
-        'shipping_denars',
-        'total_denars',
+        'currency',
+        'subtotal_amount',
+        'discount_amount',
+        'tax_amount',
+        'shipping_amount',
+        'total_amount',
         'occurred_at',
     ];
 
@@ -55,6 +56,7 @@ final class Order extends Model
     {
         return [
             'needs_review' => 'boolean',
+            'currency' => \App\Shared\Currency::class,
             'occurred_at' => 'datetime',
         ];
     }
@@ -82,11 +84,12 @@ final class Order extends Model
     public function getTotals(): OrderTotals
     {
         return OrderTotals::fromRaw(
-            $this->subtotal_denars,
-            $this->discount_denars,
-            $this->tax_denars,
-            $this->shipping_denars,
-            $this->total_denars
+            $this->subtotal_amount,
+            $this->discount_amount,
+            $this->tax_amount,
+            $this->shipping_amount,
+            $this->total_amount,
+            $this->currency
         );
     }
 
@@ -134,7 +137,7 @@ final class Order extends Model
      */
     public function refund(Money $refundAmount): void
     {
-        $total = Money::fromDenars($this->total_denars);
+        $total = Money::fromMinorUnits($this->total_amount, $this->currency);
 
         $this->status = $refundAmount->isGreaterThan($total) || $refundAmount->equals($total)
             ? OrderStatus::Refunded->value
@@ -258,11 +261,12 @@ final class Order extends Model
         $this->external_event_id = $externalEventId;
         $this->status = $status->value;
         $this->promo_code_text = $promoCode;
-        $this->subtotal_denars = $totals->subtotal->toDenars();
-        $this->discount_denars = $totals->discount->toDenars();
-        $this->tax_denars = $totals->tax->toDenars();
-        $this->shipping_denars = $totals->shipping->toDenars();
-        $this->total_denars = $totals->total->toDenars();
+        $this->currency = $totals->currency();
+        $this->subtotal_amount = $totals->subtotal->toMinorUnits();
+        $this->discount_amount = $totals->discount->toMinorUnits();
+        $this->tax_amount = $totals->tax->toMinorUnits();
+        $this->shipping_amount = $totals->shipping->toMinorUnits();
+        $this->total_amount = $totals->total->toMinorUnits();
         $this->needs_review = $totals->needsReview();
 
         // Set default attribution status for new orders
@@ -278,7 +282,7 @@ final class Order extends Model
                 orderId: $this->id,
                 externalId: $this->external_id,
                 promoCode: $this->promo_code_text,
-                total: Money::fromDenars($this->total_denars),
+                total: Money::fromMinorUnits($this->total_amount, $this->currency),
                 occurredAt: new \DateTimeImmutable
             ));
         }
@@ -313,7 +317,8 @@ final class Order extends Model
 
         // Calculate commission using contract
         $commission = $contract->calculateCommission($this->getTotals());
-        $amountDenars = $commission->toDenars();
+        $amountMinorUnits = $commission->toMinorUnits();
+        $currency = $commission->currency();
 
         // Create commission entry
         $commissionEntry = CommissionEntry::create([
@@ -323,7 +328,8 @@ final class Order extends Model
             'external_event_id' => $externalEventId,
             'type' => 'earning',
             'reason' => 'order_paid',
-            'amount_denars' => $amountDenars,
+            'amount' => $amountMinorUnits,
+            'currency' => $currency->value,
             'occurred_at' => $this->occurred_at,
             'rule_snapshot' => [
                 'contract_id' => $contract->id,
@@ -339,7 +345,8 @@ final class Order extends Model
             orderId: $this->id,
             commissionId: $commissionEntry->id,
             affiliateId: $commissionEntry->affiliate_id,
-            amountDenars: $commissionEntry->amount_denars,
+            amountMinorUnits: $commissionEntry->amount,
+            currency: $commissionEntry->currency,
             occurredAt: new \DateTimeImmutable
         ));
 
@@ -353,17 +360,17 @@ final class Order extends Model
      * If the total is zero or negative, the order is marked for review and no adjustment is created.
      *
      * @param  CommissionEntry  $originalEarning  The original earning commission entry
-     * @param  int  $refundedDenars  The amount refunded in denars
+     * @param  int  $refundedAmount  The amount refunded in minor units
      * @param  string  $externalEventId  The external event ID for idempotency
      * @return CommissionEntry|null The created adjustment entry, or null if order needs review
      */
     public function recordRefundAdjustment(
         CommissionEntry $originalEarning,
-        int $refundedDenars,
+        int $refundedAmount,
         string $externalEventId
     ): ?CommissionEntry {
         // Business rule: Cannot process refund adjustments for orders with zero or negative totals
-        if ($this->total_denars <= 0) {
+        if ($this->total_amount <= 0) {
             $this->markAsNeedsReview('zero_total');
 
             return null;
@@ -371,8 +378,9 @@ final class Order extends Model
 
         // Delegate to commission entry to create the adjustment
         return $originalEarning->createRefundAdjustment(
-            refundedDenars: $refundedDenars,
-            orderTotalDenars: $this->total_denars,
+            refundedAmount: $refundedAmount,
+            orderTotalAmount: $this->total_amount,
+            currency: $this->currency,
             externalEventId: $externalEventId
         );
     }

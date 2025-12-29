@@ -1,17 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace AffiliatePortal\Dashboard;
 
 use AffiliatePortal\CommissionEntry;
+use Illuminate\Support\Facades\DB;
 use MerchantPortal\PromoCodeManagement\PromoCode;
 
 final readonly class GetAffiliateDashboardHandler
 {
     public function handle(GetAffiliateDashboardQuery $query): AffiliateDashboardDTO
     {
-        $totalOwed = CommissionEntry::query()
+        $totalOwedByCurrency = CommissionEntry::query()
             ->where('affiliate_id', $query->affiliateId)
-            ->sum('amount_denars');
+            ->select('currency', DB::raw('SUM(amount) as total'))
+            ->groupBy('currency')
+            ->get()
+            ->mapWithKeys(fn ($row) => [$row->currency => (int) $row->total]);
 
         $activeCodes = PromoCode::query()
             ->where('affiliate_id', $query->affiliateId)
@@ -19,7 +25,7 @@ final readonly class GetAffiliateDashboardHandler
             ->pluck('code');
 
         return new AffiliateDashboardDTO(
-            totalOwed: (int) $totalOwed,
+            totalOwedByCurrency: $totalOwedByCurrency,
             activeCodes: $activeCodes
         );
     }

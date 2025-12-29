@@ -32,7 +32,8 @@ final class CommissionEntry extends Model
         'external_event_id',
         'type',
         'reason',
-        'amount_denars',
+        'amount',
+        'currency',
         'occurred_at',
         'rule_snapshot',
     ];
@@ -40,6 +41,7 @@ final class CommissionEntry extends Model
     protected function casts(): array
     {
         return [
+            'currency' => \App\Shared\Currency::class,
             'occurred_at' => 'datetime',
             'rule_snapshot' => 'array',
         ];
@@ -63,16 +65,19 @@ final class CommissionEntry extends Model
     /**
      * Create a refund adjustment based on this earning entry.
      *
-     * @param  int  $refundedDenars  The amount refunded in denars
-     * @param  int  $orderTotalDenars  The original order total in denars
+     * @param  int  $refundedAmount  The amount refunded in minor units
+     * @param  int  $orderTotalAmount  The original order total in minor units
+     * @param  \App\Shared\Currency  $currency  The currency of the refund
      * @param  string  $externalEventId  The external event ID for idempotency
      * @return self The created adjustment entry
      *
      * @throws \App\Commission\Exceptions\CannotCreateAdjustmentException If this is not an earning entry
+     * @throws \App\Commission\Exceptions\CurrencyMismatchException If currencies don't match
      */
     public function createRefundAdjustment(
-        int $refundedDenars,
-        int $orderTotalDenars,
+        int $refundedAmount,
+        int $orderTotalAmount,
+        \App\Shared\Currency $currency,
         string $externalEventId
     ): self {
         // Business rule: Can only adjust earning entries
@@ -80,13 +85,21 @@ final class CommissionEntry extends Model
             throw \App\Commission\Exceptions\CannotCreateAdjustmentException::fromNonEarningEntry($this->type);
         }
 
+        // Validate currency matches
+        if ($this->currency !== $currency) {
+            throw \App\Commission\Exceptions\CurrencyMismatchException::forRefundAdjustment(
+                $this->currency,
+                $currency
+            );
+        }
+
         // Calculate refund ratio
-        $ratio = $orderTotalDenars > 0
-            ? min(max($refundedDenars / $orderTotalDenars, 0), 1)
+        $ratio = $orderTotalAmount > 0
+            ? min(max($refundedAmount / $orderTotalAmount, 0), 1)
             : 0;
 
         // Calculate adjustment amount (negative)
-        $adjustmentAmount = -(int) round($this->amount_denars * $ratio);
+        $adjustmentAmount = -(int) round($this->amount * $ratio);
 
         // Create adjustment entry
         $adjustment = self::create([
@@ -96,10 +109,11 @@ final class CommissionEntry extends Model
             'external_event_id' => $externalEventId,
             'type' => 'adjustment',
             'reason' => 'refund',
-            'amount_denars' => $adjustmentAmount,
+            'amount' => $adjustmentAmount,
+            'currency' => $this->currency->value,
             'occurred_at' => new \DateTimeImmutable,
             'rule_snapshot' => array_merge($this->rule_snapshot ?? [], [
-                'refunded_denars' => $refundedDenars,
+                'refunded_amount' => $refundedAmount,
                 'refund_ratio' => $ratio,
                 'original_earning_id' => $this->id,
             ]),

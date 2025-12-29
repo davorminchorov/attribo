@@ -5,6 +5,7 @@ namespace Integration\OrderIngestion;
 use App\Bus\CommandBus;
 use App\Http\Controllers\Controller;
 use App\Models\Workspace;
+use App\Shared\Currency;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Integration\Money;
@@ -23,6 +24,7 @@ final class OrderController extends Controller
         $workspace = $request->attributes->get('workspace');
 
         $validated = $request->validated();
+        $currency = Currency::from($validated['currency']);
 
         $command = new IngestOrderCommand(
             workspaceId: $workspace->id,
@@ -30,11 +32,11 @@ final class OrderController extends Controller
             eventId: $validated['event_id'],
             status: OrderStatus::from($validated['status']),
             promoCode: $validated['promo_code'] ?? null,
-            subtotal: Money::fromDenars($validated['subtotal']),
-            discount: Money::fromDenars($validated['discount']),
-            tax: Money::fromDenars($validated['tax']),
-            shipping: Money::fromDenars($validated['shipping']),
-            total: Money::fromDenars($validated['total']),
+            subtotal: Money::fromMinorUnits($validated['subtotal'], $currency),
+            discount: Money::fromMinorUnits($validated['discount'], $currency),
+            tax: Money::fromMinorUnits($validated['tax'], $currency),
+            shipping: Money::fromMinorUnits($validated['shipping'], $currency),
+            total: Money::fromMinorUnits($validated['total'], $currency),
             occurredAt: Carbon::parse($validated['occurred_at'])
         );
 

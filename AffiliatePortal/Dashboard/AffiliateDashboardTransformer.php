@@ -7,8 +7,8 @@ final readonly class AffiliateDashboardTransformer
     public function transform(AffiliateDashboardDTO $dto): array
     {
         return [
-            'total_owed' => $dto->totalOwed,
-            'active_codes' => $dto->activeCodes,
+            'total_owed_by_currency' => $dto->totalOwedByCurrency->toArray(),
+            'active_codes' => $dto->activeCodes->toArray(),
         ];
     }
 }

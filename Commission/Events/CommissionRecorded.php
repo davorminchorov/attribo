@@ -3,6 +3,7 @@
 namespace Commission\Events;
 
 use App\Bus\DomainEvent;
+use App\Shared\Currency;
 use DateTimeImmutable;
 
 /**
@@ -18,14 +19,16 @@ class CommissionRecorded extends DomainEvent
      * @param  int  $orderId  The order's ID
      * @param  int  $commissionId  The commission entry's ID
      * @param  int  $affiliateId  The affiliate's ID
-     * @param  int  $amountDenars  The commission amount in denars
+     * @param  int  $amountMinorUnits  The commission amount in minor units
+     * @param  Currency  $currency  The currency of the commission
      * @param  DateTimeImmutable  $occurredAt  When the commission was recorded
      */
     public function __construct(
         public readonly int $orderId,
         public readonly int $commissionId,
         public readonly int $affiliateId,
-        public readonly int $amountDenars,
+        public readonly int $amountMinorUnits,
+        public readonly Currency $currency,
         DateTimeImmutable $occurredAt
     ) {
         parent::__construct($orderId, $occurredAt);

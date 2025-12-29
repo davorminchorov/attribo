@@ -3,6 +3,7 @@
 namespace Commission\Tests\Feature;
 
 use App\Bus\CommandBus;
+use App\Shared\Currency;
 use Commission\Listeners\AdjustCommissionOnRefund;
 use Commission\RecordRefundAdjustmentCommand;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,7 +25,8 @@ class AdjustCommissionOnRefundListenerTest extends TestCase
             ->with(Mockery::on(function ($command) use ($occurredAt) {
                 return $command instanceof RecordRefundAdjustmentCommand
                     && $command->orderId === 789
-                    && $command->refundedDenars === 500
+                    && $command->refundedAmount === 500
+                    && $command->currency === Currency::MKD
                     && $command->externalEventId === "refund:789:{$occurredAt->getTimestamp()}";
             }));
 
@@ -32,7 +34,7 @@ class AdjustCommissionOnRefundListenerTest extends TestCase
 
         $event = new OrderRefunded(
             orderId: 789,
-            refundAmount: Money::fromDenars(500),
+            refundAmount: Money::fromMinorUnits(500, Currency::MKD),
             newStatus: 'partially_refunded',
             occurredAt: $occurredAt
         );
@@ -49,14 +51,15 @@ class AdjustCommissionOnRefundListenerTest extends TestCase
         $commandBus->shouldReceive('dispatch')
             ->once()
             ->with(Mockery::on(function ($command) {
-                return $command->refundedDenars === 1000;
+                return $command->refundedAmount === 1000
+                    && $command->currency === Currency::MKD;
             }));
 
         $listener = new AdjustCommissionOnRefund($commandBus);
 
         $event = new OrderRefunded(
             orderId: 100,
-            refundAmount: Money::fromDenars(1000),
+            refundAmount: Money::fromMinorUnits(1000, Currency::MKD),
             newStatus: 'refunded',
             occurredAt: $occurredAt
         );
@@ -91,7 +94,7 @@ class AdjustCommissionOnRefundListenerTest extends TestCase
 
         $event1 = new OrderRefunded(
             orderId: 1,
-            refundAmount: Money::fromDenars(500),
+            refundAmount: Money::fromMinorUnits(500, Currency::MKD),
             newStatus: 'partially_refunded',
             occurredAt: $occurredAt1
         );
@@ -99,7 +102,7 @@ class AdjustCommissionOnRefundListenerTest extends TestCase
 
         $event2 = new OrderRefunded(
             orderId: 1,
-            refundAmount: Money::fromDenars(500),
+            refundAmount: Money::fromMinorUnits(500, Currency::MKD),
             newStatus: 'refunded',
             occurredAt: $occurredAt2
         );

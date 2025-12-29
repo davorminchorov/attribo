@@ -33,11 +33,12 @@ final readonly class IngestOrderHandler
 
             // 2. Calculate totals (value object creation)
             $totals = OrderTotals::fromRaw(
-                $command->subtotal->toDenars(),
-                $command->discount->toDenars(),
-                $command->tax->toDenars(),
-                $command->shipping->toDenars(),
-                $command->total->toDenars()
+                $command->subtotal->toMinorUnits(),
+                $command->discount->toMinorUnits(),
+                $command->tax->toMinorUnits(),
+                $command->shipping->toMinorUnits(),
+                $command->total->toMinorUnits(),
+                $command->total->currency()
             );
 
             // 3. Find or create order (handler responsibility - infrastructure)

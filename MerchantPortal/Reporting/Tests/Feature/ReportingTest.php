@@ -46,7 +46,8 @@ class ReportingTest extends TestCase
         // Attributed Order
         $order1 = Order::factory()->create([
             'workspace_id' => $this->workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
             'attribution_status' => 'attributed',
         ]);
         OrderAttribution::create([
@@ -60,13 +61,15 @@ class ReportingTest extends TestCase
             'workspace_id' => $this->workspace->id,
             'affiliate_id' => $affiliate->id,
             'order_id' => $order1->id,
-            'amount_denars' => 100,
+            'amount' => 100,
+            'currency' => 'MKD',
         ]);
 
         // Another Attributed Order
         $order2 = Order::factory()->create([
             'workspace_id' => $this->workspace->id,
-            'total_denars' => 2000,
+            'total_amount' => 2000,
+            'currency' => 'MKD',
             'attribution_status' => 'attributed',
         ]);
         OrderAttribution::create([
@@ -80,7 +83,8 @@ class ReportingTest extends TestCase
             'workspace_id' => $this->workspace->id,
             'affiliate_id' => $affiliate->id,
             'order_id' => $order2->id,
-            'amount_denars' => 200,
+            'amount' => 200,
+            'currency' => 'MKD',
         ]);
 
         $response = $this->getJson('/api/merchant/reports/summary');
@@ -109,7 +113,8 @@ class ReportingTest extends TestCase
 
         $order = Order::factory()->create([
             'workspace_id' => $this->workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
             'attribution_status' => 'attributed',
         ]);
 
@@ -125,7 +130,8 @@ class ReportingTest extends TestCase
             'workspace_id' => $this->workspace->id,
             'affiliate_id' => $affiliate->id,
             'order_id' => $order->id,
-            'amount_denars' => 100,
+            'amount' => 100,
+            'currency' => 'MKD',
         ]);
 
         $response = $this->getJson('/api/merchant/reports/affiliates');
@@ -151,7 +157,8 @@ class ReportingTest extends TestCase
         CommissionEntry::factory()->create([
             'workspace_id' => $this->workspace->id,
             'affiliate_id' => $affiliate->id,
-            'amount_denars' => 1234,
+            'amount' => 1234,
+            'currency' => 'MKD',
         ]);
 
         $response = $this->get('/api/merchant/reports/export-commissions');

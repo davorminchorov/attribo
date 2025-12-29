@@ -54,7 +54,8 @@ class RefundProcessingTest extends TestCase
             'workspace_id' => $this->workspace->id,
             'external_id' => 'order_ref',
             'status' => 'paid',
-            'total_denars' => 500,
+            'total_amount' => 500,
+            'currency' => 'MKD',
         ]);
 
         $payload = [
@@ -83,7 +84,8 @@ class RefundProcessingTest extends TestCase
             'workspace_id' => $this->workspace->id,
             'external_id' => 'order_partial',
             'status' => 'paid',
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
         ]);
 
         $payload = [
@@ -110,7 +112,8 @@ class RefundProcessingTest extends TestCase
             'workspace_id' => $this->workspace->id,
             'external_id' => 'order_over',
             'status' => 'paid',
-            'total_denars' => 500,
+            'total_amount' => 500,
+            'currency' => 'MKD',
         ]);
 
         $payload = [

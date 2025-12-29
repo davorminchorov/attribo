@@ -113,7 +113,10 @@ final class AffiliateContract extends Model
     {
         return match ($this->commission_type) {
             'percent_net' => CommissionRate::percentage($this->config['percent'] ?? 0),
-            'fixed_per_order' => CommissionRate::fixed($this->config['fixed_denars'] ?? 0),
+            'fixed_per_order' => CommissionRate::fixed(
+                $this->config['fixed_amount'] ?? 0,
+                \App\Shared\Currency::from($this->config['currency'] ?? 'MKD')
+            ),
         };
     }
 
@@ -130,8 +133,11 @@ final class AffiliateContract extends Model
     public function calculateCommission(OrderTotals $totals): CommissionMoney
     {
         $basis = match ($this->commission_type) {
-            'percent_net' => CommissionMoney::fromDenars($totals->getNetAmount()->toDenars()),
-            'fixed_per_order' => CommissionMoney::fromDenars(0),
+            'percent_net' => CommissionMoney::fromMinorUnits(
+                $totals->getNetAmount()->toMinorUnits(),
+                $totals->currency()
+            ),
+            'fixed_per_order' => CommissionMoney::fromMinorUnits(0, $totals->currency()),
         };
 
         return $this->getCommissionRate()->calculate($basis);

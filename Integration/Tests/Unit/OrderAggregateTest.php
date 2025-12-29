@@ -3,6 +3,7 @@
 namespace Integration\Tests\Unit;
 
 use App\Models\Workspace;
+use App\Shared\Currency;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Integration\AttributionStatus;
 use Integration\Events\OrderIngested;
@@ -30,21 +31,22 @@ class OrderAggregateTest extends TestCase
     {
         $order = Order::factory()->create([
             'workspace_id' => $this->workspace->id,
-            'subtotal_denars' => 1000,
-            'discount_denars' => 100,
-            'tax_denars' => 180,
-            'shipping_denars' => 50,
-            'total_denars' => 1130,
+            'subtotal_amount' => 1000,
+            'discount_amount' => 100,
+            'tax_amount' => 180,
+            'shipping_amount' => 50,
+            'total_amount' => 1130,
+            'currency' => 'MKD',
         ]);
 
         $totals = $order->getTotals();
 
         $this->assertInstanceOf(OrderTotals::class, $totals);
-        $this->assertEquals(1000, $totals->subtotal->toDenars());
-        $this->assertEquals(100, $totals->discount->toDenars());
-        $this->assertEquals(180, $totals->tax->toDenars());
-        $this->assertEquals(50, $totals->shipping->toDenars());
-        $this->assertEquals(1130, $totals->total->toDenars());
+        $this->assertEquals(1000, $totals->subtotal->toMinorUnits());
+        $this->assertEquals(100, $totals->discount->toMinorUnits());
+        $this->assertEquals(180, $totals->tax->toMinorUnits());
+        $this->assertEquals(50, $totals->shipping->toMinorUnits());
+        $this->assertEquals(1130, $totals->total->toMinorUnits());
     }
 
     public function test_it_can_be_attributed_when_unattributed_with_promo_code(): void
@@ -105,11 +107,12 @@ class OrderAggregateTest extends TestCase
     {
         $order = Order::factory()->create([
             'workspace_id' => $this->workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
             'status' => OrderStatus::Paid->value,
         ]);
 
-        $refundAmount = Money::fromDenars(1000);
+        $refundAmount = Money::fromMinorUnits(1000, Currency::MKD);
         $order->refund($refundAmount);
 
         $this->assertEquals(OrderStatus::Refunded->value, $order->status);
@@ -122,7 +125,7 @@ class OrderAggregateTest extends TestCase
         $this->assertCount(1, $events);
         $this->assertInstanceOf(OrderRefunded::class, $events[0]);
         $this->assertEquals($order->id, $events[0]->orderId);
-        $this->assertEquals(1000, $events[0]->refundAmount->toDenars());
+        $this->assertEquals(1000, $events[0]->refundAmount->toMinorUnits());
         $this->assertEquals(OrderStatus::Refunded->value, $events[0]->newStatus);
     }
 
@@ -130,11 +133,12 @@ class OrderAggregateTest extends TestCase
     {
         $order = Order::factory()->create([
             'workspace_id' => $this->workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
             'status' => OrderStatus::Paid->value,
         ]);
 
-        $refundAmount = Money::fromDenars(500);
+        $refundAmount = Money::fromMinorUnits(500, Currency::MKD);
         $order->refund($refundAmount);
 
         $this->assertEquals(OrderStatus::PartiallyRefunded->value, $order->status);
@@ -142,18 +146,19 @@ class OrderAggregateTest extends TestCase
         $events = $order->releaseEvents();
         $this->assertCount(1, $events);
         $this->assertInstanceOf(OrderRefunded::class, $events[0]);
-        $this->assertEquals(500, $events[0]->refundAmount->toDenars());
+        $this->assertEquals(500, $events[0]->refundAmount->toMinorUnits());
     }
 
     public function test_it_treats_refund_greater_than_total_as_full_refund(): void
     {
         $order = Order::factory()->create([
             'workspace_id' => $this->workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
             'status' => OrderStatus::Paid->value,
         ]);
 
-        $refundAmount = Money::fromDenars(1500);
+        $refundAmount = Money::fromMinorUnits(1500, Currency::MKD);
         $order->refund($refundAmount);
 
         $this->assertEquals(OrderStatus::Refunded->value, $order->status);
@@ -162,11 +167,12 @@ class OrderAggregateTest extends TestCase
     public function test_it_ingests_new_order(): void
     {
         $totals = OrderTotals::fromRaw(
-            subtotalDenars: 1000,
-            discountDenars: 100,
-            taxDenars: 180,
-            shippingDenars: 50,
-            totalDenars: 1130
+            subtotalAmount: 1000,
+            discountAmount: 100,
+            taxAmount: 180,
+            shippingAmount: 50,
+            totalAmount: 1130,
+            currency: Currency::MKD
         );
 
         $order = new Order([
@@ -185,11 +191,11 @@ class OrderAggregateTest extends TestCase
         $this->assertEquals('evt_1', $order->external_event_id);
         $this->assertEquals(OrderStatus::Paid->value, $order->status);
         $this->assertEquals('SAVE10', $order->promo_code_text);
-        $this->assertEquals(1000, $order->subtotal_denars);
-        $this->assertEquals(100, $order->discount_denars);
-        $this->assertEquals(180, $order->tax_denars);
-        $this->assertEquals(50, $order->shipping_denars);
-        $this->assertEquals(1130, $order->total_denars);
+        $this->assertEquals(1000, $order->subtotal_amount);
+        $this->assertEquals(100, $order->discount_amount);
+        $this->assertEquals(180, $order->tax_amount);
+        $this->assertEquals(50, $order->shipping_amount);
+        $this->assertEquals(1130, $order->total_amount);
         $this->assertEquals(AttributionStatus::Unattributed->value, $order->attribution_status);
 
         $events = $order->releaseEvents();
@@ -201,11 +207,12 @@ class OrderAggregateTest extends TestCase
     public function test_it_does_not_emit_event_for_order_without_promo_code(): void
     {
         $totals = OrderTotals::fromRaw(
-            subtotalDenars: 1000,
-            discountDenars: 0,
-            taxDenars: 180,
-            shippingDenars: 50,
-            totalDenars: 1230
+            subtotalAmount: 1000,
+            discountAmount: 0,
+            taxAmount: 180,
+            shippingAmount: 50,
+            totalAmount: 1230,
+            currency: Currency::MKD
         );
 
         $order = new Order([
@@ -228,11 +235,12 @@ class OrderAggregateTest extends TestCase
     public function test_it_marks_order_for_review_on_totals_mismatch(): void
     {
         $totals = OrderTotals::fromRaw(
-            subtotalDenars: 1000,
-            discountDenars: 100,
-            taxDenars: 180,
-            shippingDenars: 50,
-            totalDenars: 2000 // Wrong!
+            subtotalAmount: 1000,
+            discountAmount: 100,
+            taxAmount: 180,
+            shippingAmount: 50,
+            totalAmount: 2000, // Wrong!
+            currency: Currency::MKD
         );
 
         $order = new Order([

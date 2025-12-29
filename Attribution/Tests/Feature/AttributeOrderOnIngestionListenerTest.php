@@ -3,6 +3,7 @@
 namespace Attribution\Tests\Feature;
 
 use App\Bus\CommandBus;
+use App\Shared\Currency;
 use Attribution\AttributeOrderCommand;
 use Attribution\Listeners\AttributeOrderOnIngestion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,7 +32,7 @@ class AttributeOrderOnIngestionListenerTest extends TestCase
             orderId: 123,
             externalId: 'order_ext_123',
             promoCode: 'SAVE10',
-            total: Money::fromDenars(1000),
+            total: Money::fromMinorUnits(1000, Currency::MKD),
             occurredAt: new \DateTimeImmutable
         );
 
@@ -51,7 +52,7 @@ class AttributeOrderOnIngestionListenerTest extends TestCase
             orderId: 123,
             externalId: 'order_ext_123',
             promoCode: null,
-            total: Money::fromDenars(1000),
+            total: Money::fromMinorUnits(1000, Currency::MKD),
             occurredAt: new \DateTimeImmutable
         );
 

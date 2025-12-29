@@ -3,6 +3,7 @@
 namespace Commission\Tests\Feature;
 
 use App\Models\Workspace;
+use App\Shared\Currency;
 use Carbon\Carbon;
 use Commission\CommissionType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,7 +33,8 @@ class CommissionEngineEdgeCasesTest extends TestCase
 
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 1, // $0.01
+            'total_amount' => 1, // $0.01
+            'currency' => 'MKD',
             'occurred_at' => Carbon::now(),
         ]);
 
@@ -58,7 +60,7 @@ class CommissionEngineEdgeCasesTest extends TestCase
         );
 
         // Commission is calculated, exact amount depends on business rules
-        $this->assertIsInt($commission->amount_denars);
+        $this->assertIsInt($commission->amount);
     }
 
     public function test_it_handles_very_large_order_amount(): void
@@ -78,7 +80,8 @@ class CommissionEngineEdgeCasesTest extends TestCase
 
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 99999999999, // Very large amount
+            'total_amount' => 99999999999, // Very large amount
+            'currency' => 'MKD',
             'occurred_at' => Carbon::now(),
         ]);
 
@@ -104,7 +107,7 @@ class CommissionEngineEdgeCasesTest extends TestCase
         );
 
         // Commission is calculated for very large amounts
-        $this->assertGreaterThan(0, $commission->amount_denars);
+        $this->assertGreaterThan(0, $commission->amount);
     }
 
     public function test_percentage_calculation_rounds_correctly(): void
@@ -124,7 +127,8 @@ class CommissionEngineEdgeCasesTest extends TestCase
 
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
             'occurred_at' => Carbon::now(),
         ]);
 
@@ -150,7 +154,7 @@ class CommissionEngineEdgeCasesTest extends TestCase
         );
 
         // Commission rounds correctly for fractional percentages
-        $this->assertGreaterThan(0, $commission->amount_denars);
+        $this->assertGreaterThan(0, $commission->amount);
     }
 
     public function test_zero_commission_rate_results_in_zero_commission(): void
@@ -170,7 +174,8 @@ class CommissionEngineEdgeCasesTest extends TestCase
 
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
             'occurred_at' => Carbon::now(),
         ]);
 
@@ -195,7 +200,7 @@ class CommissionEngineEdgeCasesTest extends TestCase
             externalEventId: 'evt_zero_rate'
         );
 
-        $this->assertEquals(0, $commission->amount_denars);
+        $this->assertEquals(0, $commission->amount);
     }
 
     public function test_partial_refund_calculates_correct_adjustment(): void
@@ -204,24 +209,27 @@ class CommissionEngineEdgeCasesTest extends TestCase
         $affiliate = Affiliate::factory()->create(['workspace_id' => $workspace->id]);
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
         ]);
 
         $earning = \Commission\CommissionEntry::factory()->create([
             'workspace_id' => $workspace->id,
             'affiliate_id' => $affiliate->id,
             'order_id' => $order->id,
-            'amount_denars' => 100,
+            'amount' => 100,
+            'currency' => 'MKD',
             'type' => 'earning',
         ]);
 
         $adjustment = $earning->createRefundAdjustment(
-            refundedDenars: 300,
-            orderTotalDenars: 1000,
+            refundedAmount: 300,
+            orderTotalAmount: 1000,
+            currency: Currency::MKD,
             externalEventId: 'evt_partial_refund'
         );
 
-        $this->assertEquals(-30, $adjustment->amount_denars); // 30% of 100
+        $this->assertEquals(-30, $adjustment->amount); // 30% of 100
     }
 
     public function test_multiple_refunds_for_same_order_sum_correctly(): void
@@ -230,35 +238,39 @@ class CommissionEngineEdgeCasesTest extends TestCase
         $affiliate = Affiliate::factory()->create(['workspace_id' => $workspace->id]);
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
         ]);
 
         $earning = \Commission\CommissionEntry::factory()->create([
             'workspace_id' => $workspace->id,
             'affiliate_id' => $affiliate->id,
             'order_id' => $order->id,
-            'amount_denars' => 200,
+            'amount' => 200,
+            'currency' => 'MKD',
             'type' => 'earning',
         ]);
 
         // First refund: 25%
         $adjustment1 = $earning->createRefundAdjustment(
-            refundedDenars: 250,
-            orderTotalDenars: 1000,
+            refundedAmount: 250,
+            orderTotalAmount: 1000,
+            currency: Currency::MKD,
             externalEventId: 'evt_refund_1'
         );
 
         // Second refund: 50%
         $adjustment2 = $earning->createRefundAdjustment(
-            refundedDenars: 500,
-            orderTotalDenars: 1000,
+            refundedAmount: 500,
+            orderTotalAmount: 1000,
+            currency: Currency::MKD,
             externalEventId: 'evt_refund_2'
         );
 
-        $totalAdjustment = $adjustment1->amount_denars + $adjustment2->amount_denars;
+        $totalAdjustment = $adjustment1->amount + $adjustment2->amount;
 
-        $this->assertEquals(-50, $adjustment1->amount_denars);
-        $this->assertEquals(-100, $adjustment2->amount_denars);
+        $this->assertEquals(-50, $adjustment1->amount);
+        $this->assertEquals(-100, $adjustment2->amount);
         $this->assertEquals(-150, $totalAdjustment);
     }
 
@@ -279,7 +291,8 @@ class CommissionEngineEdgeCasesTest extends TestCase
 
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
             'occurred_at' => Carbon::now(),
         ]);
 
@@ -324,7 +337,8 @@ class CommissionEngineEdgeCasesTest extends TestCase
 
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
             'occurred_at' => Carbon::now(),
         ]);
 
@@ -350,6 +364,6 @@ class CommissionEngineEdgeCasesTest extends TestCase
         );
 
         // Commission calculated with odd percentage
-        $this->assertGreaterThan(0, $commission->amount_denars);
+        $this->assertGreaterThan(0, $commission->amount);
     }
 }

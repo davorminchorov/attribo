@@ -71,17 +71,20 @@ Constraints:
 - `needs_review` boolean
 - `promo_code_text` nullable (as received; keep even if unknown)
 - `attribution_status` (`attributed|unattributed`)
-- Denars totals (integers):
-  - `subtotal_denars`
-  - `discount_denars`
-  - `tax_denars`
-  - `shipping_denars`
-  - `total_denars`
+- `currency` (MKD|USD|EUR)
+- Amount totals in minor units (integers):
+  - `subtotal_amount`
+  - `discount_amount`
+  - `tax_amount`
+  - `shipping_amount`
+  - `total_amount`
 - `occurred_at`
 - timestamps
 
 Constraints:
 - Unique index: `(workspace_id, external_id)`
+- All amounts stored in minor units (denars for MKD, cents for USD/EUR)
+- Currency is required and immutable per order
 
 ### order_attributions
 One attribution per order.
@@ -97,7 +100,7 @@ Constraints:
 - Unique index: `(order_id)` (enforces only one attribution per order)
 
 ### commission_entries (ledger)
-Source of truth for “owed”.
+Source of truth for "owed".
 - `id`
 - `workspace_id`
 - `affiliate_id`
@@ -105,19 +108,33 @@ Source of truth for “owed”.
 - `external_event_id` (idempotency key from integrations)
 - `type` (`earning|adjustment`)
 - `reason` (`order_paid|refund|manual_resolution`)
-- `amount_denars` (signed integer, negative allowed)
+- `amount` (signed integer in minor units, negative allowed)
+- `currency` (MKD|USD|EUR)
 - `occurred_at`
 - `rule_snapshot` JSON (contract used at the time)
 - timestamps
 
 Constraints:
 - Unique index: `(workspace_id, external_event_id)`
+- Amount stored in minor units (denars for MKD, cents for USD/EUR)
+- Currency must match the associated order's currency
 
 ## Key computed values
 
-### Owed (per affiliate)
-`owed_denars = SUM(commission_entries.amount_denars)`
+### Owed (per affiliate, by currency)
+```sql
+SELECT currency, SUM(amount) as total_owed
+FROM commission_entries
+WHERE affiliate_id = ?
+GROUP BY currency
+```
 
-### Attributed revenue
-Depends on reporting definition, but typically:
-- sum of `orders.total_denars` where `attribution_status=attributed` and `status=paid`
+**Note**: Totals are grouped by currency (no cross-currency summing)
+
+### Attributed revenue (by currency)
+```sql
+SELECT currency, SUM(total_amount) as total_revenue
+FROM orders
+WHERE attribution_status = 'attributed' AND status = 'paid'
+GROUP BY currency
+```

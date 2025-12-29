@@ -32,7 +32,7 @@ final readonly class RecordRefundAdjustmentHandler
             // 2. Execute business logic (aggregate responsibility)
             $adjustment = $order->recordRefundAdjustment(
                 originalEarning: $originalEarning,
-                refundedDenars: $command->refundedDenars,
+                refundedAmount: $command->refundedAmount,
                 externalEventId: $command->externalEventId
             );
 

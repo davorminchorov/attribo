@@ -91,7 +91,8 @@ class CommissionEngineTest extends TestCase
         $this->assertDatabaseHas('commission_entries', [
             'order_id' => $order->id,
             'affiliate_id' => $this->affiliate->id,
-            'amount_denars' => 67,
+            'amount' => 67,
+            'currency' => 'MKD',
             'type' => 'earning',
         ]);
     }
@@ -110,7 +111,7 @@ class CommissionEngineTest extends TestCase
             'workspace_id' => $this->workspace->id,
             'affiliate_id' => $this->affiliate->id,
             'commission_type' => 'fixed_per_order',
-            'config' => ['fixed_denars' => 50],
+            'config' => ['fixed_amount' => 50, 'currency' => 'MKD'],
             'status' => 'active',
             'starts_at' => now()->subDay(),
         ]);
@@ -139,7 +140,8 @@ class CommissionEngineTest extends TestCase
         $order = Order::where('external_id', 'order_m4_2')->first();
         $this->assertDatabaseHas('commission_entries', [
             'order_id' => $order->id,
-            'amount_denars' => 50,
+            'amount' => 50,
+            'currency' => 'MKD',
             'type' => 'earning',
         ]);
     }
@@ -149,7 +151,8 @@ class CommissionEngineTest extends TestCase
         // 1. Setup Attributed Order with Earning
         $order = Order::factory()->create([
             'workspace_id' => $this->workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
             'attribution_status' => 'attributed',
         ]);
 
@@ -157,7 +160,8 @@ class CommissionEngineTest extends TestCase
             'workspace_id' => $this->workspace->id,
             'order_id' => $order->id,
             'affiliate_id' => $this->affiliate->id,
-            'amount_denars' => 100,
+            'amount' => 100,
+            'currency' => 'MKD',
             'type' => 'earning',
             'external_event_id' => 'evt_earning_1',
         ]);
@@ -180,7 +184,8 @@ class CommissionEngineTest extends TestCase
         // 3. Verify Adjustment Entry
         $this->assertDatabaseHas('commission_entries', [
             'order_id' => $order->id,
-            'amount_denars' => -50,
+            'amount' => -50,
+            'currency' => 'MKD',
             'type' => 'adjustment',
             'reason' => 'refund',
         ]);

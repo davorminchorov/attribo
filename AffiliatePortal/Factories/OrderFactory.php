@@ -29,12 +29,27 @@ final class OrderFactory extends Factory
             'status' => 'paid',
             'needs_review' => false,
             'attribution_status' => 'unattributed',
-            'subtotal_denars' => 1000,
-            'discount_denars' => 0,
-            'tax_denars' => 180,
-            'shipping_denars' => 50,
-            'total_denars' => 1230,
+            'currency' => 'MKD',
+            'subtotal_amount' => 1000,
+            'discount_amount' => 0,
+            'tax_amount' => 180,
+            'shipping_amount' => 50,
+            'total_amount' => 1230,
             'occurred_at' => now(),
         ];
+    }
+
+    public function usd(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'currency' => 'USD',
+        ]);
+    }
+
+    public function eur(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'currency' => 'EUR',
+        ]);
     }
 }

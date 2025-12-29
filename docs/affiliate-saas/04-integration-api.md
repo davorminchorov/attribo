@@ -25,13 +25,18 @@ Request body (example):
   "status": "paid",
   "promo_code": "INFLUENCER10",
   "currency": "MKD",
-  "subtotal_denars": 12000,
-  "discount_denars": 1000,
-  "tax_denars": 0,
-  "shipping_denars": 200,
-  "total_denars": 11200
+  "subtotal": 12000,
+  "discount": 1000,
+  "tax": 0,
+  "shipping": 200,
+  "total": 11200
 }
 ```
+
+**Notes**:
+- All amounts are in minor units (denars for MKD, cents for USD/EUR)
+- `currency` is required and must be one of: MKD, USD, EUR
+- Amounts are integers (no decimals)
 
 Behavior:
 - Upsert order by `(workspace_id, external_id)`.
@@ -49,7 +54,8 @@ Response (example):
   "attribution_status": "attributed",
   "needs_review": false,
   "commission_created": true,
-  "commission_amount_denars": 850
+  "commission_amount": 850,
+  "commission_currency": "MKD"
 }
 ```
 
@@ -65,9 +71,13 @@ Request body (example):
   "refund_id": "rf_001",
   "occurred_at": "2025-12-24T12:00:00Z",
   "currency": "MKD",
-  "refunded_denars": 5600
+  "amount": 5600
 }
 ```
+
+**Notes**:
+- `amount` is in minor units (denars/cents)
+- `currency` must match the original order currency
 
 Behavior:
 - Update order status to refunded/partially_refunded.
@@ -80,7 +90,8 @@ Response (example):
   "ok": true,
   "order_status": "partially_refunded",
   "adjustment_created": true,
-  "adjustment_amount_denars": -425
+  "adjustment_amount": -425,
+  "adjustment_currency": "MKD"
 }
 ```
 
@@ -102,6 +113,14 @@ Response (example):
 
 - Invalid auth → 401
 - Missing required fields → 422
-- Currency not MKD → 422
+- Invalid currency (not MKD, USD, or EUR) → 422
 - Negative amounts → 422
+- Currency mismatch on refunds → 422
 - Otherwise accept and mark `needs_review` when totals inconsistent
+
+## Multi-Currency Support
+
+- **Supported currencies**: MKD (Macedonian Denar), USD (US Dollar), EUR (Euro)
+- **Amount format**: All amounts are integers in minor units (denars for MKD, cents for USD/EUR)
+- **No conversion**: The system tracks amounts in their original currency (no automatic conversion)
+- **Reporting**: Commission totals are grouped by currency

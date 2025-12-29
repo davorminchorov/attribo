@@ -3,6 +3,7 @@
 namespace Integration\OrderIngestion\Tests\Feature;
 
 use App\Models\Workspace;
+use App\Shared\Currency;
 use Attribution\AttributionMethod;
 use Attribution\PromoCode;
 use Carbon\Carbon;
@@ -51,7 +52,8 @@ class CompleteOrderLifecycleIntegrationTest extends TestCase
             'status' => 'paid',
             'promo_code_text' => 'SAVE10',
             'attribution_status' => 'unattributed',
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
             'occurred_at' => Carbon::now(),
         ]);
 
@@ -83,7 +85,7 @@ class CompleteOrderLifecycleIntegrationTest extends TestCase
         );
 
         $this->assertNotNull($commission);
-        $this->assertGreaterThan(0, $commission->amount_denars); // Commission calculated
+        $this->assertGreaterThan(0, $commission->amount); // Commission calculated
         $this->assertEquals('earning', $commission->type);
         $this->assertEquals($affiliate->id, $commission->affiliate_id);
         $this->assertEquals($order->id, $commission->order_id);
@@ -96,7 +98,7 @@ class CompleteOrderLifecycleIntegrationTest extends TestCase
 
         // Step 4: Verify data appears correctly in reporting queries
         $totalOwed = \Commission\CommissionEntry::where('affiliate_id', $affiliate->id)
-            ->sum('amount_denars');
+            ->sum('amount');
 
         $this->assertGreaterThan(0, $totalOwed);
 
@@ -116,7 +118,8 @@ class CompleteOrderLifecycleIntegrationTest extends TestCase
 
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
             'status' => 'paid',
         ]);
 
@@ -124,33 +127,36 @@ class CompleteOrderLifecycleIntegrationTest extends TestCase
             'workspace_id' => $workspace->id,
             'affiliate_id' => $affiliate->id,
             'order_id' => $order->id,
-            'amount_denars' => 100,
+            'amount' => 100,
+            'currency' => 'MKD',
             'type' => 'earning',
             'external_event_id' => 'evt_earning',
         ]);
 
         // Process refund for partial amount (50%)
         $adjustment = $earning->createRefundAdjustment(
-            refundedDenars: 500,
-            orderTotalDenars: 1000,
+            refundedAmount: 500,
+            orderTotalAmount: 1000,
+            currency: Currency::MKD,
             externalEventId: 'evt_refund'
         );
 
         $this->assertNotNull($adjustment);
-        $this->assertEquals(-50, $adjustment->amount_denars); // 50% of 100
+        $this->assertEquals(-50, $adjustment->amount); // 50% of 100
         $this->assertEquals('adjustment', $adjustment->type);
         $this->assertEquals('refund', $adjustment->reason);
 
         $this->assertDatabaseHas('commission_entries', [
             'order_id' => $order->id,
             'affiliate_id' => $affiliate->id,
-            'amount_denars' => -50,
+            'amount' => -50,
+            'currency' => 'MKD',
             'type' => 'adjustment',
         ]);
 
         // Verify metrics show reduced commission
         $totalOwed = \Commission\CommissionEntry::where('affiliate_id', $affiliate->id)
-            ->sum('amount_denars');
+            ->sum('amount');
 
         $this->assertEquals(50, $totalOwed); // 100 - 50
     }
@@ -165,7 +171,8 @@ class CompleteOrderLifecycleIntegrationTest extends TestCase
             'external_id' => 'ext_unattributed',
             'promo_code_text' => 'INVALID_CODE',
             'attribution_status' => 'unattributed',
-            'total_denars' => 1000,
+            'total_amount' => 1000,
+            'currency' => 'MKD',
         ]);
 
         // No promo code exists, so attribution fails
@@ -214,7 +221,8 @@ class CompleteOrderLifecycleIntegrationTest extends TestCase
         $order = Order::factory()->create([
             'workspace_id' => $workspace->id,
             'attribution_status' => 'unattributed',
-            'total_denars' => 2000,
+            'total_amount' => 2000,
+            'currency' => 'MKD',
             'occurred_at' => Carbon::now(),
         ]);
 
@@ -236,7 +244,7 @@ class CompleteOrderLifecycleIntegrationTest extends TestCase
         );
 
         $this->assertNotNull($commission);
-        $this->assertGreaterThan(0, $commission->amount_denars); // Commission calculated
+        $this->assertGreaterThan(0, $commission->amount); // Commission calculated
 
         // Order should be removed from unattributed queue
         $this->assertDatabaseHas('orders', [

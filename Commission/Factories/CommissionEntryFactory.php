@@ -32,9 +32,26 @@ final class CommissionEntryFactory extends Factory
             'external_event_id' => fake()->unique()->uuid(),
             'type' => 'earning',
             'reason' => 'order_paid',
-            'amount_denars' => 1000,
+            'amount' => 1000,
+            'currency' => 'MKD',
             'occurred_at' => now(),
             'rule_snapshot' => ['config' => ['percent' => 10]],
         ];
+    }
+
+    public function usd(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'currency' => 'USD',
+        ]);
+    }
+
+    public function adjustment(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'type' => 'adjustment',
+            'reason' => 'refund',
+            'amount' => -500,
+        ]);
     }
 }
