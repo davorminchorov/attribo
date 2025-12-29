@@ -216,7 +216,7 @@ class CommissionEntryAggregateTest extends TestCase
 
     public function test_it_releases_events(): void
     {
-        $entry = new CommissionEntry();
+        $entry = new CommissionEntry;
 
         // Initially no events
         $this->assertEmpty($entry->releaseEvents());

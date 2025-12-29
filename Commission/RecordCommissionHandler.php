@@ -61,10 +61,6 @@ final readonly class RecordCommissionHandler
         });
     }
 
-    /**
-     * @param  \Integration\Order  $order
-     * @return string
-     */
     private function prepareExternalEventId(\Integration\Order $order): string
     {
         return $order->external_event_id

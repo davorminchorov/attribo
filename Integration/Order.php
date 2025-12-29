@@ -9,7 +9,6 @@ use Attribution\OrderAttribution;
 use Attribution\PromoCode;
 use Commission\CommissionEntry;
 use Commission\Events\CommissionRecorded;
-use Integration\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Integration\Events\OrderIngested;
 use Integration\Events\OrderMarkedForReview;
 use Integration\Events\OrderRefunded;
+use Integration\Factories\OrderFactory;
 use MerchantPortal\ContractConfiguration\AffiliateContract;
 
 final class Order extends Model
@@ -170,7 +170,7 @@ final class Order extends Model
             'promo_code_id' => $promoCode->id,
             'affiliate_id' => $promoCode->affiliate_id,
             'attribution_method' => $method->value,
-            'attributed_at' => new \DateTimeImmutable(),
+            'attributed_at' => new \DateTimeImmutable,
         ]);
 
         // Update order state
@@ -211,7 +211,7 @@ final class Order extends Model
             'promo_code_id' => $promoCodeId,
             'affiliate_id' => $affiliateId,
             'attribution_method' => $method->value,
-            'attributed_at' => new \DateTimeImmutable(),
+            'attributed_at' => new \DateTimeImmutable,
         ]);
 
         // Update order state

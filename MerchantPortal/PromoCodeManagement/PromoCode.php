@@ -67,7 +67,7 @@ final class PromoCode extends Model
         string $code,
         string $status
     ): self {
-        $promoCode = new self();
+        $promoCode = new self;
         $promoCode->workspace_id = $workspaceId;
         $promoCode->affiliate_id = $affiliateId;
         $promoCode->code = $code;

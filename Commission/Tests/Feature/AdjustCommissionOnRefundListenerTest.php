@@ -17,7 +17,7 @@ class AdjustCommissionOnRefundListenerTest extends TestCase
 
     public function test_it_dispatches_record_refund_adjustment_command_when_order_is_refunded(): void
     {
-        $occurredAt = new \DateTimeImmutable();
+        $occurredAt = new \DateTimeImmutable;
         $commandBus = Mockery::mock(CommandBus::class);
         $commandBus->shouldReceive('dispatch')
             ->once()
@@ -44,7 +44,7 @@ class AdjustCommissionOnRefundListenerTest extends TestCase
 
     public function test_it_handles_full_refunds(): void
     {
-        $occurredAt = new \DateTimeImmutable();
+        $occurredAt = new \DateTimeImmutable;
         $commandBus = Mockery::mock(CommandBus::class);
         $commandBus->shouldReceive('dispatch')
             ->once()

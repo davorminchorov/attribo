@@ -3,9 +3,6 @@
 namespace Integration\Tests\Unit;
 
 use App\Models\Workspace;
-use Attribution\AttributionMethod;
-use Attribution\Events\OrderAttributed;
-use Commission\Events\CommissionRecorded;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Integration\AttributionStatus;
 use Integration\Events\OrderIngested;
@@ -15,9 +12,6 @@ use Integration\Money;
 use Integration\Order;
 use Integration\OrderStatus;
 use Integration\OrderTotals;
-use MerchantPortal\Affiliate;
-use MerchantPortal\ContractConfiguration\AffiliateContract;
-use MerchantPortal\PromoCodeManagement\PromoCode;
 use Tests\TestCase;
 
 class OrderAggregateTest extends TestCase

@@ -158,7 +158,7 @@ final class AffiliateContract extends Model
         \DateTimeInterface $startsAt,
         ?\DateTimeInterface $endsAt
     ): self {
-        $contract = new self();
+        $contract = new self;
         $contract->workspace_id = $workspaceId;
         $contract->affiliate_id = $affiliateId;
         $contract->status = $status;

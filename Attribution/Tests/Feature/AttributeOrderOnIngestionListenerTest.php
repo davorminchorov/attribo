@@ -32,7 +32,7 @@ class AttributeOrderOnIngestionListenerTest extends TestCase
             externalId: 'order_ext_123',
             promoCode: 'SAVE10',
             total: Money::fromDenars(1000),
-            occurredAt: new \DateTimeImmutable()
+            occurredAt: new \DateTimeImmutable
         );
 
         $listener->handle($event);
@@ -52,7 +52,7 @@ class AttributeOrderOnIngestionListenerTest extends TestCase
             externalId: 'order_ext_123',
             promoCode: null,
             total: Money::fromDenars(1000),
-            occurredAt: new \DateTimeImmutable()
+            occurredAt: new \DateTimeImmutable
         );
 
         $listener->handle($event);

@@ -2,7 +2,6 @@
 
 namespace Attribution;
 
-use Attribution\Events\OrderAttributed;
 use Attribution\Listeners\AttributeOrderOnIngestion;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider as BaseServiceProvider;

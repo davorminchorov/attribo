@@ -97,7 +97,7 @@ final class CommissionEntry extends Model
             'type' => 'adjustment',
             'reason' => 'refund',
             'amount_denars' => $adjustmentAmount,
-            'occurred_at' => new \DateTimeImmutable(),
+            'occurred_at' => new \DateTimeImmutable,
             'rule_snapshot' => array_merge($this->rule_snapshot ?? [], [
                 'refunded_denars' => $refundedDenars,
                 'refund_ratio' => $ratio,

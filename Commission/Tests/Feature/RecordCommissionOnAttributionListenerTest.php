@@ -32,7 +32,7 @@ class RecordCommissionOnAttributionListenerTest extends TestCase
             attributionId: 789,
             affiliateId: 101,
             attributionMethod: 'promo_code',
-            occurredAt: new \DateTimeImmutable()
+            occurredAt: new \DateTimeImmutable
         );
 
         $listener->handle($event);
@@ -63,7 +63,7 @@ class RecordCommissionOnAttributionListenerTest extends TestCase
             attributionId: 1,
             affiliateId: 1,
             attributionMethod: 'promo_code',
-            occurredAt: new \DateTimeImmutable()
+            occurredAt: new \DateTimeImmutable
         );
         $listener->handle($event1);
 
@@ -73,7 +73,7 @@ class RecordCommissionOnAttributionListenerTest extends TestCase
             attributionId: 2,
             affiliateId: 2,
             attributionMethod: 'manual',
-            occurredAt: new \DateTimeImmutable()
+            occurredAt: new \DateTimeImmutable
         );
         $listener->handle($event2);
 
