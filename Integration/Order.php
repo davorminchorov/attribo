@@ -10,6 +10,7 @@ use Attribution\PromoCode;
 use Commission\CommissionEntry;
 use Commission\Events\CommissionRecorded;
 use Integration\Factories\OrderFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -21,6 +22,8 @@ use MerchantPortal\ContractConfiguration\AffiliateContract;
 
 final class Order extends Model
 {
+    /** @use HasFactory<\Integration\Factories\OrderFactory> */
+    use HasFactory;
 
     /**
      * @var array<int, object>

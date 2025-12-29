@@ -11,7 +11,7 @@ return RectorConfig::configure()
         __DIR__.'/Commission',
         __DIR__.'/Integration',
         __DIR__.'/MerchantPortal',
-        __DIR__.'/app',
+        __DIR__.'/Framework/app',
         __DIR__.'/bootstrap',
         __DIR__.'/config',
         __DIR__.'/public',
