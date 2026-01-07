@@ -10,6 +10,7 @@ use Commission\Events\CommissionRecorded;
 use Integration\Events\OrderIngested;
 use Integration\Events\OrderMarkedForReview;
 use Integration\Events\OrderRefunded;
+use Integration\Exceptions\UnknownCommissionTypeException;
 use MerchantPortal\ContractConfiguration\AffiliateContractState;
 
 final readonly class OrderAggregate
@@ -389,7 +390,7 @@ final readonly class OrderAggregate
         return match ($contract->commissionType) {
             'percentage' => $netAmount->percentage((float) $config['percentage']),
             'fixed' => Money::fromMinorUnits((int) $config['amount'], $totals->currency()),
-            default => throw new \InvalidArgumentException("Unknown commission type: {$contract->commissionType}"),
+            default => throw UnknownCommissionTypeException::create($contract->commissionType),
         };
     }
 
