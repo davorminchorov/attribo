@@ -2,9 +2,9 @@
 
 namespace Commission;
 
-readonly class RecordRefundAdjustmentResult
+final readonly class RecordRefundAdjustmentResult
 {
     public function __construct(
-        public ?CommissionEntry $adjustment
+        public ?CommissionEntryState $adjustment
     ) {}
 }

@@ -20,7 +20,7 @@ final readonly class ProcessRefundHandler
     {
         return $this->transactionManager->transaction(function () use ($command): ProcessRefundResult {
             // Find order
-            $order = $this->orderRepository->findByWorkspaceAndExternalId(
+            $aggregate = $this->orderRepository->findByWorkspaceAndExternalId(
                 $command->workspaceId,
                 $command->orderExternalId
             );
@@ -33,19 +33,22 @@ final readonly class ProcessRefundHandler
 
             if ($existingEvent) {
                 return new ProcessRefundResult(
-                    order: $order,
+                    orderState: $aggregate->state,
                     isIdempotent: true
                 );
             }
 
             // Update order status using aggregate method
-            $order->refund($command->refundAmount);
+            $updatedAggregate = $aggregate->refund($command->refundAmount);
+
+            // Save aggregate
+            $this->orderRepository->save($updatedAggregate);
 
             // Dispatch domain events collected by the aggregate
-            $this->eventDispatcher->dispatchMany($order->releaseEvents());
+            $this->eventDispatcher->dispatchMany($updatedAggregate->releaseEvents());
 
             return new ProcessRefundResult(
-                order: $order,
+                orderState: $updatedAggregate->state,
                 isIdempotent: false
             );
         });
