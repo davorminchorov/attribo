@@ -2,12 +2,12 @@
 
 namespace Integration\OrderIngestion;
 
-use Integration\Order;
+use Integration\OrderState;
 
-readonly class IngestOrderResult
+final readonly class IngestOrderResult
 {
     public function __construct(
-        public Order $order,
+        public OrderState $orderState,
         public bool $isIdempotent
     ) {}
 }

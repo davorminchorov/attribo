@@ -11,6 +11,7 @@ final readonly class AttributeOrderHandler
     public function __construct(
         private OrderRepositoryInterface $orderRepository,
         private PromoCodeRepositoryInterface $promoCodeRepository,
+        private OrderAttributionRepositoryInterface $attributionRepository,
         private TransactionManagerInterface $transactionManager,
         private EventDispatcherInterface $eventDispatcher,
     ) {}
@@ -19,10 +20,10 @@ final readonly class AttributeOrderHandler
     {
         return $this->transactionManager->transaction(function () use ($command): AttributeOrderResult {
             // 1. Load aggregate
-            $order = $this->orderRepository->findById($command->orderId);
+            $aggregate = $this->orderRepository->findById($command->orderId);
 
             // 2. Early return if cannot be attributed
-            if (! $order->canBeAttributed()) {
+            if (! $aggregate->canBeAttributed()) {
                 return new AttributeOrderResult(
                     attribution: null,
                     wasAttributed: false
@@ -31,8 +32,8 @@ final readonly class AttributeOrderHandler
 
             // 3. Load promo code (handler responsibility - infrastructure)
             $promoCode = $this->promoCodeRepository->findActiveByCodeAndWorkspace(
-                $order->promo_code_text,
-                $order->workspace_id
+                $aggregate->state->promoCodeText,
+                $aggregate->state->workspaceId
             );
 
             if (! $promoCode) {
@@ -43,17 +44,31 @@ final readonly class AttributeOrderHandler
             }
 
             // 4. Execute business logic (aggregate responsibility)
-            $attribution = $order->attributeToAffiliate(
+            $result = $aggregate->attributeToAffiliate(
                 $promoCode,
                 AttributionMethod::PromoCode
             );
 
-            // 5. Dispatch events
-            $this->eventDispatcher->dispatchMany($order->releaseEvents());
+            $updatedAggregate = $result['aggregate'];
+            $attributionState = $result['attribution'];
+
+            if ($attributionState === null) {
+                return new AttributeOrderResult(
+                    attribution: null,
+                    wasAttributed: false
+                );
+            }
+
+            // 5. Save aggregate and attribution
+            $this->orderRepository->save($updatedAggregate);
+            $savedAttribution = $this->attributionRepository->save($attributionState);
+
+            // 6. Dispatch events
+            $this->eventDispatcher->dispatchMany($updatedAggregate->releaseEvents());
 
             return new AttributeOrderResult(
-                attribution: $attribution,
-                wasAttributed: $attribution !== null
+                attribution: $savedAttribution,
+                wasAttributed: true
             );
         });
     }

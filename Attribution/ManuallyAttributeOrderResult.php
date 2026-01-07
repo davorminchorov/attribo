@@ -2,9 +2,9 @@
 
 namespace Attribution;
 
-readonly class ManuallyAttributeOrderResult
+final readonly class ManuallyAttributeOrderResult
 {
     public function __construct(
-        public OrderAttribution $attribution
+        public OrderAttributionState $attribution
     ) {}
 }

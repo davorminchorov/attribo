@@ -2,10 +2,10 @@
 
 namespace Commission;
 
-readonly class RecordCommissionResult
+final readonly class RecordCommissionResult
 {
     public function __construct(
-        public ?CommissionEntry $commission,
+        public ?CommissionEntryState $commission,
         public bool $wasRecorded
     ) {}
 }

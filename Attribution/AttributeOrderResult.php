@@ -2,10 +2,10 @@
 
 namespace Attribution;
 
-readonly class AttributeOrderResult
+final readonly class AttributeOrderResult
 {
     public function __construct(
-        public ?OrderAttribution $attribution,
+        public ?OrderAttributionState $attribution,
         public bool $wasAttributed
     ) {}
 }

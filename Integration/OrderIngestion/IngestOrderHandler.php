@@ -26,7 +26,7 @@ final readonly class IngestOrderHandler
 
             if ($existingEvent) {
                 return new IngestOrderResult(
-                    order: $existingEvent,
+                    orderState: $existingEvent->state,
                     isIdempotent: true
                 );
             }
@@ -42,25 +42,31 @@ final readonly class IngestOrderHandler
             );
 
             // 3. Find or create order (handler responsibility - infrastructure)
-            $order = $this->orderRepository->firstOrNewByWorkspaceAndExternalId(
+            $aggregate = $this->orderRepository->firstOrNewByWorkspaceAndExternalId(
                 $command->workspaceId,
                 $command->externalId
             );
 
+            $isNew = $aggregate->state->id === 0;
+
             // 4. Execute business logic (aggregate responsibility)
-            $order->ingest(
+            $updatedAggregate = $aggregate->ingest(
                 totals: $totals,
                 externalEventId: $command->eventId,
                 status: $command->status,
                 promoCode: $command->promoCode,
-                occurredAt: $command->occurredAt
+                occurredAt: $command->occurredAt,
+                isNew: $isNew
             );
 
-            // 5. Dispatch events
-            $this->eventDispatcher->dispatchMany($order->releaseEvents());
+            // 5. Save aggregate
+            $this->orderRepository->save($updatedAggregate);
+
+            // 6. Dispatch events
+            $this->eventDispatcher->dispatchMany($updatedAggregate->releaseEvents());
 
             return new IngestOrderResult(
-                order: $order,
+                orderState: $updatedAggregate->state,
                 isIdempotent: false
             );
         });

@@ -3,9 +3,9 @@
 namespace Commission;
 
 use Carbon\Carbon;
-use MerchantPortal\ContractConfiguration\AffiliateContract;
+use MerchantPortal\ContractConfiguration\AffiliateContractState;
 
 interface AffiliateContractRepositoryInterface
 {
-    public function findActiveByAffiliateAndDate(int $affiliateId, Carbon $date): ?AffiliateContract;
+    public function findActiveByAffiliateAndDate(int $affiliateId, Carbon $date): ?AffiliateContractState;
 }

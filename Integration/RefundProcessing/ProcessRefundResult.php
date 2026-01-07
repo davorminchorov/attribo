@@ -2,12 +2,12 @@
 
 namespace Integration\RefundProcessing;
 
-use Integration\Order;
+use Integration\OrderState;
 
-readonly class ProcessRefundResult
+final readonly class ProcessRefundResult
 {
     public function __construct(
-        public Order $order,
+        public OrderState $orderState,
         public bool $isIdempotent
     ) {}
 }

@@ -19,9 +19,9 @@ final readonly class RecordRefundAdjustmentHandler
     {
         return $this->transactionManager->transaction(function () use ($command): RecordRefundAdjustmentResult {
             // 1. Load aggregates (handler responsibility - infrastructure)
-            $order = $this->orderRepository->findById($command->orderId);
+            $aggregate = $this->orderRepository->findById($command->orderId);
 
-            $originalEarning = $this->commissionEntryRepository->findEarningByOrderId($order->id);
+            $originalEarning = $this->commissionEntryRepository->findEarningByOrderId($aggregate->state->id);
 
             if (! $originalEarning) {
                 return new RecordRefundAdjustmentResult(
@@ -30,18 +30,28 @@ final readonly class RecordRefundAdjustmentHandler
             }
 
             // 2. Execute business logic (aggregate responsibility)
-            $adjustment = $order->recordRefundAdjustment(
+            $result = $aggregate->recordRefundAdjustment(
                 originalEarning: $originalEarning,
                 refundedAmount: $command->refundedAmount,
                 externalEventId: $command->externalEventId
             );
 
-            // 3. Dispatch events from aggregates
-            $this->eventDispatcher->dispatchMany($order->releaseEvents());
-            $this->eventDispatcher->dispatchMany($originalEarning->releaseEvents());
+            $updatedAggregate = $result['aggregate'];
+            $adjustmentState = $result['adjustment'];
+
+            // 3. Save aggregate and adjustment (if created)
+            $this->orderRepository->save($updatedAggregate);
+
+            $savedAdjustment = null;
+            if ($adjustmentState) {
+                $savedAdjustment = $this->commissionEntryRepository->save($adjustmentState);
+            }
+
+            // 4. Dispatch events from aggregates
+            $this->eventDispatcher->dispatchMany($updatedAggregate->releaseEvents());
 
             return new RecordRefundAdjustmentResult(
-                adjustment: $adjustment
+                adjustment: $savedAdjustment
             );
         });
     }

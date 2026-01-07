@@ -10,6 +10,7 @@ final readonly class ManuallyAttributeOrderHandler
 {
     public function __construct(
         private OrderRepositoryInterface $orderRepository,
+        private OrderAttributionRepositoryInterface $attributionRepository,
         private TransactionManagerInterface $transactionManager,
         private EventDispatcherInterface $eventDispatcher,
     ) {}
@@ -18,20 +19,30 @@ final readonly class ManuallyAttributeOrderHandler
     {
         return $this->transactionManager->transaction(function () use ($command): ManuallyAttributeOrderResult {
             // 1. Load aggregate
-            $order = $this->orderRepository->findById($command->orderId);
+            $aggregate = $this->orderRepository->findById($command->orderId);
 
-            // 2. Execute business logic (aggregate responsibility)
-            $attribution = $order->manuallyAttributeToAffiliate(
+            // 2. Delete existing attribution
+            $this->attributionRepository->deleteByOrderId($aggregate->state->id);
+
+            // 3. Execute business logic (aggregate responsibility)
+            $result = $aggregate->manuallyAttributeToAffiliate(
                 affiliateId: $command->affiliateId,
                 promoCodeId: $command->promoCodeId,
                 method: AttributionMethod::Manual
             );
 
-            // 3. Dispatch events
-            $this->eventDispatcher->dispatchMany($order->releaseEvents());
+            $updatedAggregate = $result['aggregate'];
+            $attributionState = $result['attribution'];
+
+            // 4. Save aggregate and attribution
+            $this->orderRepository->save($updatedAggregate);
+            $savedAttribution = $this->attributionRepository->save($attributionState);
+
+            // 5. Dispatch events
+            $this->eventDispatcher->dispatchMany($updatedAggregate->releaseEvents());
 
             return new ManuallyAttributeOrderResult(
-                attribution: $attribution
+                attribution: $savedAttribution
             );
         });
     }
