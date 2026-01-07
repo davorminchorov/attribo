@@ -2,14 +2,15 @@
 
 namespace Commission;
 
-use Carbon\Carbon;
+use DateTimeInterface;
 use MerchantPortal\ContractConfiguration\AffiliateContract;
+use MerchantPortal\ContractConfiguration\AffiliateContractState;
 
 final readonly class EloquentAffiliateContractRepository implements AffiliateContractRepositoryInterface
 {
-    public function findActiveByAffiliateAndDate(int $affiliateId, Carbon $date): ?AffiliateContract
+    public function findActiveByAffiliateAndDate(int $affiliateId, DateTimeInterface $date): ?AffiliateContractState
     {
-        return AffiliateContract::query()->withoutGlobalScopes()
+        $eloquent = AffiliateContract::query()->withoutGlobalScopes()
             ->where('affiliate_id', $affiliateId)
             ->where('status', 'active')
             ->where('starts_at', '<=', $date)
@@ -18,5 +19,11 @@ final readonly class EloquentAffiliateContractRepository implements AffiliateCon
                     ->orWhere('ends_at', '>=', $date);
             })
             ->first();
+
+        if (!$eloquent) {
+            return null;
+        }
+
+        return AffiliateContractState::fromEloquent($eloquent);
     }
 }

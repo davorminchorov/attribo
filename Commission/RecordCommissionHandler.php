@@ -23,9 +23,9 @@ final readonly class RecordCommissionHandler
     {
         return $this->transactionManager->transaction(function () use ($command): RecordCommissionResult {
             // 1. Idempotency check (handler responsibility - infrastructure)
-            $order = $this->orderRepository->findById($command->orderId);
+            $orderAggregate = $this->orderRepository->findById($command->orderId);
 
-            $existingCommission = $this->commissionEntryRepository->findEarningByOrderId($order->id);
+            $existingCommission = $this->commissionEntryRepository->findEarningByOrderId($orderAggregate->state->id);
 
             if ($existingCommission) {
                 return new RecordCommissionResult(
@@ -38,32 +38,65 @@ final readonly class RecordCommissionHandler
             $attribution = $this->attributionRepository->findById($command->attributionId);
 
             $contract = $this->contractRepository->findActiveByAffiliateAndDate(
-                $attribution->affiliate_id,
-                $order->occurred_at
+                $attribution->affiliateId,
+                $orderAggregate->state->occurredAt
             );
 
             // 3. Execute business logic (aggregate responsibility)
-            $externalEventId = $this->prepareExternalEventId($order);
+            $externalEventId = $this->prepareExternalEventId($orderAggregate);
 
-            $commission = $order->recordCommission(
+            $result = $orderAggregate->recordCommission(
                 contract: $contract,
                 attribution: $attribution,
                 externalEventId: $externalEventId
             );
 
-            // 4. Dispatch events
-            $this->eventDispatcher->dispatchMany($order->releaseEvents());
+            $updatedAggregate = $result['aggregate'];
+            $commissionState = $result['commission'];
+
+            // 4. Persist changes if commission was recorded
+            if ($commissionState) {
+                // Save commission first to get ID
+                $savedCommission = $this->commissionEntryRepository->save($commissionState);
+
+                // Record commission event now that we have the ID
+                $updatedAggregate = $updatedAggregate->withEvent(new \Commission\Events\CommissionRecorded(
+                    orderId: $updatedAggregate->state->id,
+                    commissionId: $savedCommission->id,
+                    affiliateId: $savedCommission->affiliateId,
+                    amountMinorUnits: $savedCommission->amount,
+                    currency: $savedCommission->currency->value,
+                    occurredAt: new \DateTimeImmutable
+                ));
+
+                // Save order if it was marked for review
+                $this->orderRepository->save($updatedAggregate);
+
+                // 5. Dispatch events
+                $this->eventDispatcher->dispatchMany($updatedAggregate->releaseEvents());
+
+                return new RecordCommissionResult(
+                    commission: $savedCommission,
+                    wasRecorded: true
+                );
+            }
+
+            // Order was marked for review, save it
+            $this->orderRepository->save($updatedAggregate);
+
+            // Dispatch events (like OrderMarkedForReview)
+            $this->eventDispatcher->dispatchMany($updatedAggregate->releaseEvents());
 
             return new RecordCommissionResult(
-                commission: $commission,
-                wasRecorded: $commission !== null
+                commission: null,
+                wasRecorded: false
             );
         });
     }
 
-    private function prepareExternalEventId(\Integration\Order $order): string
+    private function prepareExternalEventId(\Integration\OrderAggregate $orderAggregate): string
     {
-        return $order->external_event_id
-            ?? "manual:resolve:{$order->id}:".$this->clock->now()->getTimestamp();
+        return $orderAggregate->state->externalEventId
+            ?? "manual:resolve:{$orderAggregate->state->id}:".$this->clock->now()->getTimestamp();
     }
 }

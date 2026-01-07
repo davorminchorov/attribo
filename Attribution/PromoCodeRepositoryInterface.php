@@ -4,5 +4,5 @@ namespace Attribution;
 
 interface PromoCodeRepositoryInterface
 {
-    public function findActiveByCodeAndWorkspace(string $code, int $workspaceId): ?PromoCode;
+    public function findActiveByCodeAndWorkspace(string $code, int $workspaceId): ?PromoCodeState;
 }

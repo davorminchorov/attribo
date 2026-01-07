@@ -4,13 +4,13 @@ namespace Integration;
 
 interface OrderRepositoryInterface
 {
-    public function findById(int $id): Order;
+    public function findById(int $id): OrderAggregate;
 
-    public function findByWorkspaceAndExternalEventId(int $workspaceId, string $externalEventId): ?Order;
+    public function findByWorkspaceAndExternalEventId(int $workspaceId, string $externalEventId): ?OrderAggregate;
 
-    public function findByWorkspaceAndExternalId(int $workspaceId, string $externalId): ?Order;
+    public function findByWorkspaceAndExternalId(int $workspaceId, string $externalId): ?OrderAggregate;
 
-    public function firstOrNewByWorkspaceAndExternalId(int $workspaceId, string $externalId): Order;
+    public function firstOrNewByWorkspaceAndExternalId(int $workspaceId, string $externalId): OrderAggregate;
 
-    public function save(Order $order): void;
+    public function save(OrderAggregate $aggregate): OrderAggregate;
 }
