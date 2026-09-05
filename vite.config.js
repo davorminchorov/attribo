@@ -7,7 +7,7 @@ export default defineConfig({
     server: {
         host: '0.0.0.0',
         hmr: {
-            host: 'vite.dev.test',
+            host: 'vite.attribo.test',
             clientPort: 443,
         },
         https: {

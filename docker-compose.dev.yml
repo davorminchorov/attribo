@@ -1,23 +1,4 @@
 services:
-  traefik:
-    ports:
-      - "80:80"
-      - "443:443"
-      - "8080:8080" # Uncomment to enable Traefik's dashboard
-    networks:
-      attribo:
-        aliases:
-          - attribo.dev.test
-          - vite.dev.test
-          - mailpit.dev.test
-          - reverb.dev.test
-          - meilisearch.dev.test
-    volumes:
-      # Mount the Docker socket as read-only so Traefik can listen to events
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./.infrastructure/conf/traefik/dev/traefik.yml:/traefik.yml:ro
-      - ./.infrastructure/conf/traefik/dev/traefik-certs.yml:/traefik-certs.yml
-      - ./.infrastructure/conf/traefik/dev/certificates/:/certificates
   php:
     build:
       target: development
@@ -30,16 +11,24 @@ services:
       - .:/var/www/html/
     networks:
       - attribo
+      - spin-proxy
+    extra_hosts:
+      - "attribo.test:host-gateway"
+      - "vite.attribo.test:host-gateway"
+      - "mailpit.attribo.test:host-gateway"
+      - "reverb.attribo.test:host-gateway"
+      - "meilisearch.attribo.test:host-gateway"
     depends_on:
       mysql:
         condition: service_started
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.laravel-web.rule=Host(`attribo.dev.test`) || HostRegexp(`^.+\\.ngrok-free\\.app$$`)"
-      - "traefik.http.routers.laravel-web.tls=true"
-      - "traefik.http.routers.laravel-web.entrypoints=websecure"
-      - "traefik.http.services.laravel-web.loadbalancer.server.port=8080"
-      - "traefik.http.services.laravel-web.loadbalancer.server.scheme=http"
+      - "traefik.docker.network=spin-proxy"
+      - "traefik.http.routers.attribo-web.rule=Host(`attribo.test`) || HostRegexp(`^.+\\.ngrok-free\\.app$$`)"
+      - "traefik.http.routers.attribo-web.tls=true"
+      - "traefik.http.routers.attribo-web.entrypoints=websecure"
+      - "traefik.http.services.attribo-web.loadbalancer.server.port=8080"
+      - "traefik.http.services.attribo-web.loadbalancer.server.scheme=http"
   node:
     build:
       target: development
@@ -53,24 +42,28 @@ services:
     working_dir: /usr/src/app/
     networks:
       - attribo
+      - spin-proxy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.vite.rule=HostRegexp(`vite.dev.test`)"
-      - "traefik.http.routers.vite.entrypoints=websecure"
-      - "traefik.http.routers.vite.tls=true"
-      - "traefik.http.services.vite.loadbalancer.server.port=5173"
-      - "traefik.http.services.vite.loadbalancer.server.scheme=https"
+      - "traefik.docker.network=spin-proxy"
+      - "traefik.http.routers.attribo-vite.rule=HostRegexp(`vite.attribo.test`)"
+      - "traefik.http.routers.attribo-vite.entrypoints=websecure"
+      - "traefik.http.routers.attribo-vite.tls=true"
+      - "traefik.http.services.attribo-vite.loadbalancer.server.port=5173"
+      - "traefik.http.services.attribo-vite.loadbalancer.server.scheme=https"
   mailpit:
     image: axllent/mailpit
     networks:
       - attribo
+      - spin-proxy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.mailpit.rule=Host(`mailpit.dev.test`)"
-      - "traefik.http.routers.mailpit.entrypoints=websecure"
-      - "traefik.http.routers.mailpit.tls=true"
-      - "traefik.http.services.mailpit.loadbalancer.server.port=8025"
-      - "traefik.http.services.mailpit.loadbalancer.server.scheme=http"
+      - "traefik.docker.network=spin-proxy"
+      - "traefik.http.routers.attribo-mailpit.rule=Host(`mailpit.attribo.test`)"
+      - "traefik.http.routers.attribo-mailpit.entrypoints=websecure"
+      - "traefik.http.routers.attribo-mailpit.tls=true"
+      - "traefik.http.services.attribo-mailpit.loadbalancer.server.port=8025"
+      - "traefik.http.services.attribo-mailpit.loadbalancer.server.scheme=http"
   schedule:
     build:
       target: development
@@ -82,6 +75,12 @@ services:
       - .:/var/www/html/
     networks:
       - attribo
+    extra_hosts:
+      - "attribo.test:host-gateway"
+      - "vite.attribo.test:host-gateway"
+      - "mailpit.attribo.test:host-gateway"
+      - "reverb.attribo.test:host-gateway"
+      - "meilisearch.attribo.test:host-gateway"
     depends_on:
       php:
         condition: service_started
@@ -100,7 +99,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD:-attribo}
     ports:
       - target: 3306
-        published: 3306
+        published: ${DB_FORWARD_PORT:-54004}
         mode: host
   redis:
     command: "redis-server --appendonly yes --requirepass attribo"
@@ -113,16 +112,18 @@ services:
       - meilisearch_data:/meili_data
     networks:
       - attribo
+      - spin-proxy
     depends_on:
       mysql:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.meilisearch.rule=Host(`meilisearch.dev.test`)"
-      - "traefik.http.routers.meilisearch.entrypoints=websecure"
-      - "traefik.http.routers.meilisearch.tls=true"
-      - "traefik.http.services.meilisearch.loadbalancer.server.port=7700"
-      - "traefik.http.services.meilisearch.loadbalancer.server.scheme=http"
+      - "traefik.docker.network=spin-proxy"
+      - "traefik.http.routers.attribo-meilisearch.rule=Host(`meilisearch.attribo.test`)"
+      - "traefik.http.routers.attribo-meilisearch.entrypoints=websecure"
+      - "traefik.http.routers.attribo-meilisearch.tls=true"
+      - "traefik.http.services.attribo-meilisearch.loadbalancer.server.port=7700"
+      - "traefik.http.services.attribo-meilisearch.loadbalancer.server.scheme=http"
   horizon:
     build:
       target: development
@@ -134,6 +135,12 @@ services:
       - .:/var/www/html/
     networks:
       - attribo
+    extra_hosts:
+      - "attribo.test:host-gateway"
+      - "vite.attribo.test:host-gateway"
+      - "mailpit.attribo.test:host-gateway"
+      - "reverb.attribo.test:host-gateway"
+      - "meilisearch.attribo.test:host-gateway"
     depends_on:
       redis:
         condition: service_healthy
@@ -150,13 +157,21 @@ services:
       - .:/var/www/html/
     networks:
       - attribo
+      - spin-proxy
+    extra_hosts:
+      - "attribo.test:host-gateway"
+      - "vite.attribo.test:host-gateway"
+      - "mailpit.attribo.test:host-gateway"
+      - "reverb.attribo.test:host-gateway"
+      - "meilisearch.attribo.test:host-gateway"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.laravel-reverb.rule=Host(`reverb.dev.test`)"
-      - "traefik.http.routers.laravel-reverb.entrypoints=websecure"
-      - "traefik.http.routers.laravel-reverb.tls=true"
-      - "traefik.http.services.laravel-reverb.loadbalancer.server.port=8000"
-      - "traefik.http.services.laravel-reverb.loadbalancer.server.scheme=http"
+      - "traefik.docker.network=spin-proxy"
+      - "traefik.http.routers.attribo-reverb.rule=Host(`reverb.attribo.test`)"
+      - "traefik.http.routers.attribo-reverb.entrypoints=websecure"
+      - "traefik.http.routers.attribo-reverb.tls=true"
+      - "traefik.http.services.attribo-reverb.loadbalancer.server.port=8000"
+      - "traefik.http.services.attribo-reverb.loadbalancer.server.scheme=http"
     depends_on:
       php:
         condition: service_started
@@ -164,6 +179,8 @@ services:
         condition: service_healthy
 networks:
   attribo:
+  spin-proxy:
+    external: true
 
 volumes:
   mysql_data:
